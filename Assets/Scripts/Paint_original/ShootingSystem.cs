@@ -21,6 +21,7 @@ public class ShootingSystem : MonoBehaviour
         impulseSource = freeLookCamera.GetComponent<CinemachineImpulseSource>();
     }
 
+    /* 原项目版本，由于需要加入输入锁遂进行修改
     void Update()
     {
         Vector3 angle = parentController.localEulerAngles;
@@ -40,6 +41,42 @@ public class ShootingSystem : MonoBehaviour
 
         parentController.localEulerAngles
             = new Vector3(Mathf.LerpAngle(parentController.localEulerAngles.x, pressing ? RemapCamera(freeLookCamera.m_YAxis.Value, 0, 1, -25, 25) : 0, .3f), angle.y, angle.z);
+    }
+    */
+    void Update()
+    {
+        // 结算ui弹出的时候需要锁住游戏内的输入
+        if (GameState.IsInputLocked)
+        {
+            inkParticle.Stop();
+            input.blockRotationPlayer = false;
+            return;
+        }
+
+        Vector3 angle = parentController.localEulerAngles;
+
+        bool pressing = Input.GetMouseButton(0);
+        input.blockRotationPlayer = pressing;
+
+        if (pressing)
+        {
+            VisualPolish();
+            input.RotateToCamera(transform);
+        }
+
+        if (Input.GetMouseButtonDown(0))
+            inkParticle.Play();
+        else if (Input.GetMouseButtonUp(0))
+            inkParticle.Stop();
+
+        parentController.localEulerAngles =
+            new Vector3(
+                Mathf.LerpAngle(
+                    parentController.localEulerAngles.x,
+                    pressing ? RemapCamera(freeLookCamera.m_YAxis.Value, 0, 1, -25, 25) : 0,
+                    .3f),
+                angle.y,
+                angle.z);
     }
 
     void VisualPolish()
