@@ -64,11 +64,18 @@ public class ShootingSystem : MonoBehaviour
             input.RotateToCamera(transform);
         }
 
+        // inkParticle.Play(true);
+        
         if (Input.GetMouseButtonDown(0))
-            inkParticle.Play();
+        {
+            //inkParticle.transform.position = splatGunNozzle.position;
+            //inkParticle.transform.rotation = splatGunNozzle.rotation;
+            inkParticle?.Play();
+        }
+        
         else if (Input.GetMouseButtonUp(0))
-            inkParticle.Stop();
-
+            inkParticle?.Stop();
+        
         parentController.localEulerAngles =
             new Vector3(
                 Mathf.LerpAngle(
@@ -77,6 +84,8 @@ public class ShootingSystem : MonoBehaviour
                     .3f),
                 angle.y,
                 angle.z);
+        Debug.DrawRay(transform.position, transform.forward * 3, Color.blue);
+        Debug.DrawRay(splatGunNozzle.position, splatGunNozzle.forward * 3, Color.red);
     }
 
     void VisualPolish()
