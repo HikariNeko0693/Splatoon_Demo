@@ -17,7 +17,7 @@ public class ShopUIController : MonoBehaviour
     public int initialMoney = 1000;
 
     [Header("选中放大相关")]
-    public float selectedScaleFactor = 1.12f;  // 选中时放大倍数
+    public float selectedScaleFactor = 1.1f;  // 选中时放大倍数
     public float scaleDuration = 0.18f;        // 缩放动画时长（秒）
 
     [Header("逐字播放设置")]

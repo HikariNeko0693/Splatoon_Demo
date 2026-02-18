@@ -1,83 +1,84 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 public class SceneLoader : MonoBehaviour
 {
     public static SceneLoader Instance;
-    private string currentHubScene = null; // 记录当前 hub 场景名（如果由 LoadHubScene 切换）
+
+    private string currentGameplayScene;
+
+    private const string UISceneName = "UI";
 
     void Awake()
     {
-        if (Instance == null)
+        if (Instance != null)
         {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
+            Destroy(gameObject);
+            return;
         }
-        else Destroy(gameObject);
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
-    public void LoadSceneReplace(string sceneName)
+    // 由 Bootstrap 调用
+    public void SetInitialScene(string sceneName)
     {
-        StartCoroutine(LoadReplaceCoroutine(sceneName));
+        currentGameplayScene = sceneName;
+        Debug.Log("初始 GameplayScene = " + currentGameplayScene);
     }
 
-    IEnumerator LoadReplaceCoroutine(string sceneName)
+    public void SwitchScene(string sceneName)
     {
-        if (string.IsNullOrEmpty(sceneName)) yield break;
-        var op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
-        while (!op.isDone) yield return null;
-    }
-
-    public void LoadSceneAdditive(string sceneName)
-    {
-        StartCoroutine(LoadAdditiveCoroutine(sceneName));
-    }
-
-    IEnumerator LoadAdditiveCoroutine(string sceneName)
-    {
-        if (string.IsNullOrEmpty(sceneName)) yield break;
-        var op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-        while (!op.isDone) yield return null;
-    }
-
-    public void LoadHubScene(string hubSceneName)
-    {
-        StartCoroutine(LoadHubCoroutine(hubSceneName));
-    }
-
-    IEnumerator LoadHubCoroutine(string hubSceneName)
-    {
-        if (string.IsNullOrEmpty(hubSceneName)) yield break;
-
-        // 如果 UI 场景已加载（常驻），我们用 Additive 加载新 Hub，再卸载旧 Hub，这样 UI 不被卸载
-        bool uiLoaded = SceneManager.GetSceneByName("UI").isLoaded;
-
-        if (uiLoaded)
+        if (sceneName == currentGameplayScene)
         {
-            // 加载目标 hub（additive）
-            var op = SceneManager.LoadSceneAsync(hubSceneName, LoadSceneMode.Additive);
-            while (!op.isDone) yield return null;
+            Debug.Log("已在目标场景，无需切换: " + sceneName);
+            return;
+        }
 
-            // 设置新场景为 active
-            var newScene = SceneManager.GetSceneByName(hubSceneName);
-            if (newScene.IsValid())
-                SceneManager.SetActiveScene(newScene);
+        StartCoroutine(SwitchRoutine(sceneName));
+    }
 
-            // 卸载旧 hub（如果有且不是 UI）
-            if (!string.IsNullOrEmpty(currentHubScene) && SceneManager.GetSceneByName(currentHubScene).isLoaded)
+    IEnumerator SwitchRoutine(string sceneName)
+    {
+        Debug.Log("准备切换场景: " + sceneName);
+        Debug.Log("当前记录的 GameplayScene = " + currentGameplayScene);
+
+        // 永远不卸载 UI
+        if (!string.IsNullOrEmpty(currentGameplayScene)
+            && currentGameplayScene != UISceneName)
+        {
+            Scene oldScene = SceneManager.GetSceneByName(currentGameplayScene);
+
+            if (oldScene.isLoaded)
             {
-                yield return SceneManager.UnloadSceneAsync(currentHubScene);
+                yield return SceneManager.UnloadSceneAsync(oldScene);
             }
-
-            currentHubScene = hubSceneName;
         }
-        else
+
+        // 如果目标场景还没加载，才加载
+        Scene targetScene = SceneManager.GetSceneByName(sceneName);
+        if (!targetScene.isLoaded)
         {
-            // UI 未加载（初次进入），直接替换加载（Simple）
-            var op = SceneManager.LoadSceneAsync(hubSceneName, LoadSceneMode.Single);
-            while (!op.isDone) yield return null;
-            currentHubScene = hubSceneName;
+            yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+        }
+
+        // 设置 ActiveScene
+        targetScene = SceneManager.GetSceneByName(sceneName);
+        if (targetScene.IsValid())
+        {
+            SceneManager.SetActiveScene(targetScene);
+            Debug.Log("ActiveScene 已切换为: " + targetScene.name);
+        }
+
+        currentGameplayScene = sceneName;
+
+        // 切场景后强制关闭 UI
+        CanvasController controller = FindObjectOfType<CanvasController>();
+        if (controller != null)
+        {
+            controller.SetUIVisibility(false);
         }
     }
 }

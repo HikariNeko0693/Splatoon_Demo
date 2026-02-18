@@ -6,8 +6,20 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/UI/Bootstrap.unity
+    guid: e73861f9b5cb22041a89bb4d6298b97f
+  - enabled: 1
+    path: Assets/Scenes/UI/UI.unity
+    guid: 6fa1708b75c93804d92344d8979deb89
+  - enabled: 1
     path: Assets/Scenes/Levels/MixAndJam.unity
     guid: d1c3109bdb54ad54c8a2b2838528e640
+  - enabled: 1
+    path: Assets/Scenes/UI/Hub_Shop.unity
+    guid: 6eba67d24df5e6245b262b18b0201498
+  - enabled: 1
+    path: Assets/Scenes/UI/Hub_Store.unity
+    guid: a65683620ceeb984d87fc15a22a9f6c2
   - enabled: 1
     path: Assets/Scenes/Levels/Level1.unity
     guid: 1efcd31c3067edc4880bb0c586cf9462

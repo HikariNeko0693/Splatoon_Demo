@@ -27,7 +27,7 @@ public class CanvasController : MonoBehaviour
     public int currentPageIndex = 0;
 
     [Header("Hub Scenes (允许在这些场景按 M 打开 UI)")]
-    public List<string> hubSceneNames = new List<string>() { "Hub_Lobby", "Hub_Shop", "Hub_Store" };
+    public List<string> hubSceneNames = new List<string>() { "MixAndJam", "Hub_Shop", "Hub_Store" };
 
     [Header("选项")]
     public KeyCode toggleKey = KeyCode.M;
@@ -109,6 +109,7 @@ public class CanvasController : MonoBehaviour
                 SwitchToPage((currentPageIndex + 1) % totalPages);
             }
         }
+        Debug.Log("当前 ActiveScene: " + SceneManager.GetActiveScene().name);
     }
 
     /// <summary>
@@ -214,7 +215,7 @@ public class CanvasController : MonoBehaviour
 
         if (SceneLoader.Instance != null)
         {
-            SceneLoader.Instance.LoadHubScene(hubSceneName); // 需在 SceneLoader 中实现 LoadHubScene（之前我们给过实现）
+            SceneLoader.Instance.SwitchScene(hubSceneName);
         }
         else
         {
