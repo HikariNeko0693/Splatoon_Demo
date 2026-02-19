@@ -1,0 +1,14 @@
+# 顶级 EditorConfig 文件
+root = true
+
+# 所有 C# 文件使用 UTF-8 编码
+[*.cs]
+charset = utf-8
+indent_style = space
+indent_size = 4
+
+# 确保所有文件以换行符结尾
+[*]
+insert_final_newline = true
+end_of_line = lf
+trim_trailing_whitespace = true
