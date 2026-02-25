@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.IO;
+using System.Collections.Generic;
 
 public class SaveManager : MonoBehaviour
 {
@@ -15,7 +16,10 @@ public class SaveManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
             savePath = Application.persistentDataPath + "/save.json";
+            Debug.Log(savePath);
+
             Load();
         }
         else
@@ -30,12 +34,29 @@ public class SaveManager : MonoBehaviour
         {
             string json = File.ReadAllText(savePath);
             CurrentData = JsonUtility.FromJson<GameSaveData>(json);
+
+            // 安全校验（防止旧存档字段缺失）
+            if (CurrentData.boughtWeaponIDs == null)
+                CurrentData.boughtWeaponIDs = new List<string>();
         }
         else
         {
-            CurrentData = new GameSaveData();
-            Save();
+            CreateNewSave();
         }
+    }
+
+    private void CreateNewSave()
+    {
+        CurrentData = new GameSaveData();
+
+        // ===== 初始化默认武器 =====
+        CurrentData.boughtWeaponIDs.Add("Weapon_004");
+        CurrentData.boughtWeaponIDs.Add("Weapon_005");
+        CurrentData.boughtWeaponIDs.Add("Weapon_006");
+
+        CurrentData.equippedWeaponID = "Weapon_004";
+
+        Save();
     }
 
     public void Save()
@@ -60,8 +81,7 @@ public class SaveManager : MonoBehaviour
 
     public void ResetSave()
     {
-        CurrentData = new GameSaveData();
-        Save();
+        CreateNewSave();
     }
 
     public void AddMoney(int amount)

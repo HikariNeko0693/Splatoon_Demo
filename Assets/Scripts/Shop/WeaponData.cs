@@ -3,11 +3,12 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Game/Weapon Data")]
 public class WeaponData : ScriptableObject
 {
-    public string weaponID;     // Î¨Ò»ID£¨ÊÖÐ´£©
+    public string weaponID;     // å”¯ä¸€IDï¼ˆæ‰‹å†™ï¼‰
     public string weaponName;
     public int price;
     [TextArea]
     public string description;
 
     public GameObject weaponPrefab;
+    public Sprite icon;
 }

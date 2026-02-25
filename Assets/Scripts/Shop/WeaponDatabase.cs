@@ -19,6 +19,9 @@ public class WeaponDatabase : ScriptableObject
 
     public WeaponData Get(string id)
     {
+        if (lookup == null)
+            Init();
+
         return lookup[id];
     }
 }

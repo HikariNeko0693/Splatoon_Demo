@@ -6,55 +6,90 @@ using Cinemachine;
 
 public class ShootingSystem : MonoBehaviour
 {
-
     MovementInput input;
-
     [SerializeField] ParticleSystem inkParticle;
     [SerializeField] Transform parentController;
     [SerializeField] Transform splatGunNozzle;
     [SerializeField] CinemachineFreeLook freeLookCamera;
     CinemachineImpulseSource impulseSource;
 
+    bool cameraDisabledByUI = false;
+
     void Start()
     {
         input = GetComponent<MovementInput>();
-        impulseSource = freeLookCamera.GetComponent<CinemachineImpulseSource>();
+
+        if (freeLookCamera != null)
+        {
+            impulseSource = freeLookCamera.GetComponent<CinemachineImpulseSource>();
+        }
+        else
+        {
+            Debug.LogError("freeLookCamera is null!");
+        }
     }
 
-    /* Ô­ÏîÄ¿°æ±¾£¬ÓÉÓÚÐèÒª¼ÓÈëÊäÈëËøËì½øÐÐÐÞ¸Ä
+    /* åŽŸé¡¹ç›®ç‰ˆæœ¬ï¼Œç”±äºŽéœ€è¦åŠ å…¥è¾“å…¥é”é‚è¿›è¡Œä¿®æ”¹
     void Update()
     {
         Vector3 angle = parentController.localEulerAngles;
         input.blockRotationPlayer = Input.GetMouseButton(0);
         bool pressing = Input.GetMouseButton(0);
-
+        
         if (Input.GetMouseButton(0))
         {
             VisualPolish();
             input.RotateToCamera(transform);
         }
-
+        
         if (Input.GetMouseButtonDown(0))
             inkParticle.Play();
         else if (Input.GetMouseButtonUp(0))
             inkParticle.Stop();
-
-        parentController.localEulerAngles
-            = new Vector3(Mathf.LerpAngle(parentController.localEulerAngles.x, pressing ? RemapCamera(freeLookCamera.m_YAxis.Value, 0, 1, -25, 25) : 0, .3f), angle.y, angle.z);
+            
+        parentController.localEulerAngles = new Vector3(
+            Mathf.LerpAngle(parentController.localEulerAngles.x, 
+            pressing ? RemapCamera(freeLookCamera.m_YAxis.Value, 0, 1, -25, 25) : 0, .3f), 
+            angle.y, angle.z);
     }
     */
+
     void Update()
     {
-        // ½áËãuiµ¯³öµÄÊ±ºòÐèÒªËø×¡ÓÎÏ·ÄÚµÄÊäÈë
+        // ç»“ç®—uiå¼¹å‡ºçš„æ—¶å€™éœ€è¦é”ä½æ¸¸æˆå†…çš„è¾“å…¥
         if (GameState.IsInputLocked)
         {
-            inkParticle.Stop();
-            input.blockRotationPlayer = false;
+            if (!cameraDisabledByUI)
+            {
+                inkParticle.Stop();
+                input.blockRotationPlayer = false;
+
+                if (freeLookCamera != null)
+                    freeLookCamera.enabled = false;
+
+                cameraDisabledByUI = true;
+            }
             return;
+        }
+        else
+        {
+            if (cameraDisabledByUI)
+            {
+                if (freeLookCamera != null)
+                    freeLookCamera.enabled = true;
+
+                cameraDisabledByUI = false;
+            }
+        }
+
+        // æ¢å¤è¾“å…¥è½´
+        if (freeLookCamera != null)
+        {
+            freeLookCamera.m_XAxis.m_InputAxisName = "Mouse X";
+            freeLookCamera.m_YAxis.m_InputAxisName = "Mouse Y";
         }
 
         Vector3 angle = parentController.localEulerAngles;
-
         bool pressing = Input.GetMouseButton(0);
         input.blockRotationPlayer = pressing;
 
@@ -65,25 +100,21 @@ public class ShootingSystem : MonoBehaviour
         }
 
         // inkParticle.Play(true);
-        
         if (Input.GetMouseButtonDown(0))
         {
             //inkParticle.transform.position = splatGunNozzle.position;
             //inkParticle.transform.rotation = splatGunNozzle.rotation;
             inkParticle?.Play();
         }
-        
         else if (Input.GetMouseButtonUp(0))
             inkParticle?.Stop();
-        
-        parentController.localEulerAngles =
-            new Vector3(
-                Mathf.LerpAngle(
-                    parentController.localEulerAngles.x,
-                    pressing ? RemapCamera(freeLookCamera.m_YAxis.Value, 0, 1, -25, 25) : 0,
-                    .3f),
-                angle.y,
-                angle.z);
+
+        parentController.localEulerAngles = new Vector3(
+            Mathf.LerpAngle(
+                parentController.localEulerAngles.x,
+                pressing ? RemapCamera(freeLookCamera.m_YAxis.Value, 0, 1, -25, 25) : 0, .3f),
+            angle.y, angle.z);
+
         Debug.DrawRay(transform.position, transform.forward * 3, Color.blue);
         Debug.DrawRay(splatGunNozzle.position, splatGunNozzle.forward * 3, Color.red);
     }
@@ -95,10 +126,11 @@ public class ShootingSystem : MonoBehaviour
             parentController.DOComplete();
             Vector3 forward = -parentController.forward;
             Vector3 localPos = parentController.localPosition;
+
             parentController.DOLocalMove(localPos - new Vector3(0, 0, .2f), .03f)
                 .OnComplete(() => parentController.DOLocalMove(localPos, .1f).SetEase(Ease.OutSine));
 
-           impulseSource.GenerateImpulse();
+            impulseSource.GenerateImpulse();
         }
 
         if (!DOTween.IsTweening(splatGunNozzle))

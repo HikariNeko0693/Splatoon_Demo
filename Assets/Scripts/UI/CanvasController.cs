@@ -5,44 +5,44 @@ using UnityEngine.SceneManagement;
 using System.Linq;
 
 /// <summary>
-/// ¸Ä½ø°æ CanvasController
-/// ÒªÇó£ºUI ³¡¾°Àï½«Êµ¼ÊĞèÒªÏÔÊ¾/Òş²ØµÄ¸ù UI ¹Òµ½ uiRoot£¨ÀıÈç UIRoot/MenuRoot£©
-/// ²¢°Ñ¸Ã½Å±¾ËùÔÚµÄ GameObject Ò²Ëæ UIRoot ±»³Ö¾Ã»¯£¨¿ÉÔÚ SceneWatcher_LoadUI ÖĞ°Ñ UIRoot ×ö DontDestroyOnLoad£©¡£
+/// æ”¹è¿›ç‰ˆ CanvasController
+/// è¦æ±‚ï¼šUI åœºæ™¯é‡Œå°†å®é™…éœ€è¦æ˜¾ç¤º/éšè—çš„æ ¹ UI æŒ‚åˆ° uiRootï¼ˆä¾‹å¦‚ UIRoot/MenuRootï¼‰
+/// å¹¶æŠŠè¯¥è„šæœ¬æ‰€åœ¨çš„ GameObject ä¹Ÿéš UIRoot è¢«æŒä¹…åŒ–ï¼ˆå¯åœ¨ SceneWatcher_LoadUI ä¸­æŠŠ UIRoot åš DontDestroyOnLoadï¼‰ã€‚
 /// </summary>
 public class CanvasController : MonoBehaviour
 {
-    [Header("Background Pages (°´Ë³Ğò: BG_Map, BG_Player, BG_Settings)")]
+    [Header("Background Pages (æŒ‰é¡ºåº: BG_Map, BG_Player, BG_Settings)")]
     public Image[] backgroundPages;
 
-    [Header("Content Panels (°´Ë³Ğò: Panel_Map, Panel_Player, Panel_Setting)")]
+    [Header("Content Panels (æŒ‰é¡ºåº: Panel_Map, Panel_Player, Panel_Setting)")]
     public GameObject[] contentPanels;
 
-    [Header("Top Buttons Highlights (°´Ë³Ğò: Map, Player, Setting)")]
+    [Header("Top Buttons Highlights (æŒ‰é¡ºåº: Map, Player, Setting)")]
     public Image[] topHighlights;
 
     [Header("UI Root (the GameObject to Enable/Disable when toggling UI).")]
-    public GameObject uiRoot; // ±ØÌî£ºÖ¸Ïò MenuRoot »òÄãÒª¿ª¹ØµÄ×Ó½Úµã£¨²»Òª°ÑÕû¸ö³Ö¾Ã»¯ÎïÌåÒş²Ø£©
+    public GameObject uiRoot; // å¿…å¡«ï¼šæŒ‡å‘ MenuRoot æˆ–ä½ è¦å¼€å…³çš„å­èŠ‚ç‚¹ï¼ˆä¸è¦æŠŠæ•´ä¸ªæŒä¹…åŒ–ç‰©ä½“éšè—ï¼‰
 
     [Header("Navigation Settings")]
     public int currentPageIndex = 0;
 
-    [Header("Hub Scenes (ÔÊĞíÔÚÕâĞ©³¡¾°°´ M ´ò¿ª UI)")]
+    [Header("Hub Scenes (å…è®¸åœ¨è¿™äº›åœºæ™¯æŒ‰ M æ‰“å¼€ UI)")]
     public List<string> hubSceneNames = new List<string>() { "MixAndJam", "Hub_Shop", "Hub_Store" };
 
-    [Header("Ñ¡Ïî")]
+    [Header("é€‰é¡¹")]
     public KeyCode toggleKey = KeyCode.M;
     public KeyCode closeKey = KeyCode.Escape;
 
     private int totalPages = 0;
     private bool isUIOpen = false;
 
-    public string playerTag = "Player"; // ÔÚ Inspector Ìî "Player"£¬»ò°ÑÆäËû²éÕÒ·½Ê½¸Ä³ÉÄãµÄÏîÄ¿
-    private Behaviour[] cachedPlayerControllers;
+    public string playerTag = "Player";
+
 
 
     void Awake()
     {
-        // Èİ´í£ºÈç¹û uiRoot Îª¿Õ£¬¾¡Á¿²éÕÒÃûÎª "MenuRoot" »ò "UIRoot" µÄ¶ÔÏó×÷Îª uiRoot£¨±ãÓÚ¿ìËÙ²âÊÔ£©
+
         if (uiRoot == null)
         {
             var maybe = GameObject.Find("MenuRoot") ?? GameObject.Find("UIRoot");
@@ -50,56 +50,50 @@ public class CanvasController : MonoBehaviour
         }
 
         totalPages = (backgroundPages != null) ? backgroundPages.Length : 0;
-
-        // Èç¹û¸Ã½Å±¾ËùÔÚ¶ÔÏóĞèÒª¿ç³¡¾°£¬ÇëÔÚÍâ²¿£¨SceneWatcher_LoadUI£©¶Ô UI ¸ù¶ÔÏó DontDestroyOnLoad
-        // Ò²¿ÉÒÔ°Ñ½Å±¾ËùÔÚµÄ¶ÔÏó³Ö¾Ã»¯£¨È¡Ïû×¢ÊÍÏÂÒ»ĞĞ¼´¿É£©
-        // DontDestroyOnLoad(this.gameObject);
     }
 
     void Start()
     {
-        // ³õÊ¼»¯ UI ×´Ì¬£ºÈ·±£ uiRoot ´æÔÚÔÙ²Ù×÷
+        // åˆå§‹åŒ– UI çŠ¶æ€ï¼šç¡®ä¿ uiRoot å­˜åœ¨å†æ“ä½œ
         if (uiRoot != null)
         {
-            // ³õÊ¼Ê±Òş²Ø£¨Èç¹ûÄãÏ£ÍûÄ¬ÈÏÏÔÊ¾Ôò¸ÄÎª true£©
+            // åˆå§‹æ—¶éšè—ï¼ˆå¦‚æœä½ å¸Œæœ›é»˜è®¤æ˜¾ç¤ºåˆ™æ”¹ä¸º trueï¼‰
             SetUIVisibility(false, force: true);
         }
         else
         {
-            Debug.LogWarning("[CanvasController] uiRoot Î´Ö¸¶¨£¨ÇëÔÚ Inspector °ó¶¨£©¡£");
+            Debug.LogWarning("[CanvasController] uiRoot æœªæŒ‡å®šï¼ˆè¯·åœ¨ Inspector ç»‘å®šï¼‰ã€‚");
         }
-
-        CachePlayerControllers();
     }
 
     void Update()
     {
-        // ÇĞ»»¼ü£ºÖ»ÔÚÔÊĞíµÄ Hub ³¡¾°ÖĞÉúĞ§£¨±ÜÃâÔÚ Game ³¡¾°Îó´ò¿ª£©
+        // åˆ‡æ¢é”®ï¼šåªåœ¨å…è®¸çš„ Hub åœºæ™¯ä¸­ç”Ÿæ•ˆï¼ˆé¿å…åœ¨ Game åœºæ™¯è¯¯æ‰“å¼€ï¼‰
         if (Input.GetKeyDown(toggleKey))
         {
             string active = SceneManager.GetActiveScene().name;
-            // Èô hubSceneNames Îª¿ÕÔòÔÊĞíÔÚÈÎºÎ³¡¾°´ò¿ª£¨¼æÈİ£©
+            // è‹¥ hubSceneNames ä¸ºç©ºåˆ™å…è®¸åœ¨ä»»ä½•åœºæ™¯æ‰“å¼€ï¼ˆå…¼å®¹ï¼‰
             if (hubSceneNames == null || hubSceneNames.Count == 0 || hubSceneNames.Contains(active))
             {
                 ToggleUI();
             }
             else
             {
-                // ÔÚ·Ç Hub ³¡¾°°´ M ²»×öÈÎºÎÊÂ£¨»òÄã¿ÉÒÔÔÊĞí´ò¿ª£©
-                Debug.Log($"[CanvasController] µ±Ç°³¡¾° {active} ²»ÔÊĞíÓÃ {toggleKey} ´ò¿ª UI¡£");
+                // åœ¨é Hub åœºæ™¯æŒ‰ M ä¸åšä»»ä½•äº‹ï¼ˆæˆ–ä½ å¯ä»¥å…è®¸æ‰“å¼€ï¼‰
+                Debug.Log($"[CanvasController] å½“å‰åœºæ™¯ {active} ä¸å…è®¸ç”¨ {toggleKey} æ‰“å¼€ UIã€‚");
             }
         }
 
-        // Esc ¼ü¹Ø±Õ£¨Èç¹û UI ´ò¿ª£©
+        // Esc é”®å…³é—­ï¼ˆå¦‚æœ UI æ‰“å¼€ï¼‰
         if (isUIOpen && Input.GetKeyDown(closeKey))
         {
             SetUIVisibility(false);
         }
 
-        // µ¼º½¿ì½İ¼ü£¨Ö»ÔÚ UI ´ò¿ªÊ±ÉúĞ§£©
+        // å¯¼èˆªå¿«æ·é”®ï¼ˆåªåœ¨ UI æ‰“å¼€æ—¶ç”Ÿæ•ˆï¼‰
         if (isUIOpen)
         {
-            // ×ó/ÓÒ ·­Ò³£¨ÄãÖ®Ç°ÓÃ A/D£©£¬±£Áô
+            // å·¦/å³ ç¿»é¡µï¼ˆä½ ä¹‹å‰ç”¨ A/Dï¼‰ï¼Œä¿ç•™
             if (Input.GetKeyDown(KeyCode.A))
             {
                 SwitchToPage((currentPageIndex - 1 + totalPages) % totalPages);
@@ -109,11 +103,26 @@ public class CanvasController : MonoBehaviour
                 SwitchToPage((currentPageIndex + 1) % totalPages);
             }
         }
-        Debug.Log("µ±Ç° ActiveScene: " + SceneManager.GetActiveScene().name);
+        // Debug.Log("å½“å‰ ActiveScene: " + SceneManager.GetActiveScene().name);
+        if (Input.GetMouseButtonDown(0))
+        {
+            var pointerData = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+            pointerData.position = Input.mousePosition;
+
+            var results = new List<UnityEngine.EventSystems.RaycastResult>();
+            UnityEngine.EventSystems.EventSystem.current.RaycastAll(pointerData, results);
+
+            Debug.Log("UI Hit Count: " + results.Count);
+
+            foreach (var r in results)
+            {
+                Debug.Log("Hit: " + r.gameObject.name);
+            }
+        }
     }
 
     /// <summary>
-    /// Íâ²¿µ÷ÓÃ£ºÏÔÊ¾£¨»òÒş²Ø£©UI
+    /// å¤–éƒ¨è°ƒç”¨ï¼šæ˜¾ç¤ºï¼ˆæˆ–éšè—ï¼‰UI
     /// </summary>
     public void ToggleUI()
     {
@@ -121,48 +130,39 @@ public class CanvasController : MonoBehaviour
     }
 
     /// <summary>
-    /// Íâ²¿µ÷ÓÃ£ºÇ¿ÖÆÉèÖÃ UI ¿É¼ûĞÔ¡£
-    /// force = true ½«²»Ö´ĞĞ³¡¾°¼ì²â»òÕß¶îÍâÂß¼­£¨ÓÃÓÚ³õÊ¼»¯£©
+    /// å¤–éƒ¨è°ƒç”¨ï¼šå¼ºåˆ¶è®¾ç½® UI å¯è§æ€§ã€‚
+    /// force = true å°†ä¸æ‰§è¡Œåœºæ™¯æ£€æµ‹æˆ–è€…é¢å¤–é€»è¾‘ï¼ˆç”¨äºåˆå§‹åŒ–ï¼‰
     /// </summary>
     public void SetUIVisibility(bool visible, bool force = false)
     {
         if (uiRoot == null)
         {
-            Debug.LogWarning("[CanvasController] uiRoot Î´ÉèÖÃ£¬ÎŞ·¨ÇĞ»» UI ¿É¼ûĞÔ¡£");
+            Debug.LogWarning("[CanvasController] uiRoot æœªè®¾ç½®ï¼Œæ— æ³•åˆ‡æ¢ UI å¯è§æ€§ã€‚");
             return;
         }
 
-        // Èç¹û²»ÊÇÇ¿ÖÆ£¬²¢ÇÒÏëÒªÏŞÖÆÔÚÌØ¶¨³¡¾°´ò¿ª£¬¿ÉÔÚ´ËÔö¼ÓÂß¼­£¨µ±Ç°ÒÑÔÚ Update ÖĞ×öÅĞ¶Ï£©
         uiRoot.SetActive(visible);
         isUIOpen = visible;
 
+        // ç»Ÿä¸€è¾“å…¥é”
+        GameState.IsInputLocked = visible;
+
+        // æ‰“å¼€ UI æ—¶ä¸è¦ç›´æ¥æ§åˆ¶é¼ æ ‡, å…³é—­ UI æ—¶å¿…é¡»é”å›é¼ æ ‡
         if (visible)
         {
-            // ÏÔÊ¾Ê±È·±£ÏÔÊ¾ÕıÈ·Ò³Ãæ
             if (totalPages > 0)
-                SwitchToPage(currentPageIndex);
-
-            // ½âËøÊó±ê
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-
-            // Èç¹ûĞèÒª£¬Í¨ÖªÆäËûÏµÍ³£¨ÀıÈçÔİÍ£½ÇÉ«ÊäÈë£©£¬ÕâÀï¿ÉÒÔ´¥·¢ÊÂ¼ş»òÉèÖÃÈ«¾Ö±êÖ¾
-            // GameInputManager.Instance?.SetUiOpen(true); // Ê¾Àı£¨Èç¹ûÄãÓĞÊäÈë¹ÜÀíÆ÷£©
-            SetPlayerControlEnabled(false);
+                SwitchToPage(currentPageIndex);;
         }
         else
         {
-            // Òş²ØÊ±ÊÕÆğÊó±ê
+            FindObjectOfType<PlayerPageController>()?.CommitSelection();
+
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
-
-            // Í¨ÖªÍâ²¿»Ö¸´ÊäÈë
-            // GameInputManager.Instance?.SetUiOpen(false);
-            SetPlayerControlEnabled(true);
         }
     }
 
-    // ÇĞ»»Ò³Ãæ£¨Íâ²¿°´Å¥Ò²¿ÉÖ±½Óµ÷ÓÃ£©
+    // åˆ‡æ¢é¡µé¢ï¼ˆå¤–éƒ¨æŒ‰é’®ä¹Ÿå¯ç›´æ¥è°ƒç”¨ï¼‰
     public void SwitchToPage(int index)
     {
         if (index < 0 || index >= totalPages) return;
@@ -180,7 +180,8 @@ public class CanvasController : MonoBehaviour
         UpdateTopNavigation(index);
 
         currentPageIndex = index;
-        Debug.Log("[CanvasController] ÇĞ»»µ½Ò³Ãæ: " + GetPageName(index));
+        UpdateCursorModeForPage(index);
+        Debug.Log("[CanvasController] åˆ‡æ¢åˆ°é¡µé¢: " + GetPageName(index));
     }
 
     private void UpdateTopNavigation(int index)
@@ -197,19 +198,19 @@ public class CanvasController : MonoBehaviour
     {
         switch (index)
         {
-            case 0: return "µØÍ¼";
-            case 1: return "Íæ¼Ò";
-            case 2: return "ÉèÖÃ";
-            default: return "Î´Öª";
+            case 0: return "åœ°å›¾";
+            case 1: return "ç©å®¶";
+            case 2: return "è®¾ç½®";
+            default: return "æœªçŸ¥";
         }
     }
 
-    // UI µØÍ¼°´Å¥µ÷ÓÃ£ºÇĞ»»µ½Ö¸¶¨ Hub ³¡¾°²¢¹Ø±Õ UI£¨ÔÚ°´Å¥µÄ OnClick Àï°ó¶¨£©
+    // UI åœ°å›¾æŒ‰é’®è°ƒç”¨ï¼šåˆ‡æ¢åˆ°æŒ‡å®š Hub åœºæ™¯å¹¶å…³é—­ UIï¼ˆåœ¨æŒ‰é’®çš„ OnClick é‡Œç»‘å®šï¼‰
     public void OnMapButtonClicked(string hubSceneName)
     {
         if (string.IsNullOrEmpty(hubSceneName))
         {
-            Debug.LogWarning("[CanvasController] OnMapButtonClicked ±»µ÷ÓÃµ« hubSceneName Îª¿Õ¡£");
+            Debug.LogWarning("[CanvasController] OnMapButtonClicked è¢«è°ƒç”¨ä½† hubSceneName ä¸ºç©ºã€‚");
             return;
         }
 
@@ -219,52 +220,42 @@ public class CanvasController : MonoBehaviour
         }
         else
         {
-            // ¼æÈİ£ºÈç¹ûÃ»ÓĞ SceneLoader£¬Ôò×öÆÕÍ¨Ìæ»»¼ÓÔØ£¨¿ÉÄÜ»áĞ¶ÔØ UI£©
+            // å…¼å®¹ï¼šå¦‚æœæ²¡æœ‰ SceneLoaderï¼Œåˆ™åšæ™®é€šæ›¿æ¢åŠ è½½ï¼ˆå¯èƒ½ä¼šå¸è½½ UIï¼‰
             SceneManager.LoadScene(hubSceneName, LoadSceneMode.Single);
         }
 
-        // ÇĞ»»³¡¾°ºóÍ¨³£Ï£Íû¹Ø±Õ²Ëµ¥
+        // åˆ‡æ¢åœºæ™¯åé€šå¸¸å¸Œæœ›å…³é—­èœå•
         SetUIVisibility(false);
     }
 
-    // ¸ø°´Å¥ÓÃ£ºÇĞ»»µ½Ä³Ò»Ò³
+    // ç»™æŒ‰é’®ç”¨ï¼šåˆ‡æ¢åˆ°æŸä¸€é¡µ
     public void OnTopTabClicked(int pageIndex)
     {
         SwitchToPage(pageIndex);
     }
 
-    // ¸ø°´Å¥ÓÃ£º¹Ø±Õ UI
+    // ç»™æŒ‰é’®ç”¨ï¼šå…³é—­ UI
     public void CloseUI()
     {
         SetUIVisibility(false);
     }
 
-    void CachePlayerControllers()
+    // ä»…playeré¡µå’Œsettingé¡µéœ€è¦é¼ æ ‡
+    void UpdateCursorModeForPage(int index)
     {
-        var playerGO = GameObject.FindGameObjectWithTag(playerTag);
-        if (playerGO == null) return;
+        if (!isUIOpen)
+            return;
 
-        // °ÑÄãÏ£ÍûÔİÊ±½ûÓÃµÄ½Å±¾ÁĞ³öÀ´£¬±ÈÈç PlayerMovement¡¢Movement¡¢MovementInput
-        var list = new System.Collections.Generic.List<Behaviour>();
-        var pm = playerGO.GetComponent<PlayerMovement>();
-        if (pm != null) list.Add(pm);
-        var mv = playerGO.GetComponent<Movement>();
-        if (mv != null) list.Add(mv);
-        var mi = playerGO.GetComponent<MovementInput>();
-        if (mi != null) list.Add(mi);
-
-        cachedPlayerControllers = list.ToArray();
-    }
-
-    public void SetPlayerControlEnabled(bool enabled)
-    {
-        if (cachedPlayerControllers == null) CachePlayerControllers();
-        if (cachedPlayerControllers == null) return;
-
-        foreach (var c in cachedPlayerControllers)
+        // 0 = Map
+        if (index == 0)
         {
-            if (c == null) continue;
-            c.enabled = enabled;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+        else // 1 = Player, 2 = Setting
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
     }
 }

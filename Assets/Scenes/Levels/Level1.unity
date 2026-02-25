@@ -122,11 +122,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!4 &19659219 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1643007764422587723, guid: 9dc6741566b0a044bbc03683aa6223fe, type: 3}
-  m_PrefabInstance: {fileID: 1705941361}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &42340502 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7860886829818860519, guid: f0147c66de78894438778e603592cee2, type: 3}
@@ -413,74 +408,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f0147c66de78894438778e603592cee2, type: 3}
---- !u!1 &418198328
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 418198331}
-  - component: {fileID: 418198330}
-  - component: {fileID: 418198329}
-  m_Layer: 0
-  m_Name: EventSystem
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &418198329
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 418198328}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f231c4fb786f3946a6b90b886c48677, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_SendPointerHoverToParent: 1
-  m_HorizontalAxis: Horizontal
-  m_VerticalAxis: Vertical
-  m_SubmitButton: Submit
-  m_CancelButton: Cancel
-  m_InputActionsPerSecond: 10
-  m_RepeatDelay: 0.5
-  m_ForceModuleActive: 0
---- !u!114 &418198330
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 418198328}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_FirstSelected: {fileID: 0}
-  m_sendNavigationEvents: 1
-  m_DragThreshold: 10
---- !u!4 &418198331
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 418198328}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &460253038
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2248,7 +2175,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 1643007764422587723, guid: 9dc6741566b0a044bbc03683aa6223fe, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 4262539756660123223, guid: 9dc6741566b0a044bbc03683aa6223fe, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1796622339}
     m_AddedComponents: []
@@ -2384,7 +2311,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 19659219}
+  m_Father: {fileID: 464008951}
   m_LocalEulerAnglesHint: {x: 0, y: -80, z: 0}
 --- !u!1 &1850702450
 GameObject:
@@ -3459,6 +3386,5 @@ SceneRoots:
   - {fileID: 1717515405}
   - {fileID: 858172644}
   - {fileID: 1850702455}
-  - {fileID: 418198331}
   - {fileID: 1915203177}
   - {fileID: 1953902659}

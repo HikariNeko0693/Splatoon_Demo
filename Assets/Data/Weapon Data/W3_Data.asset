@@ -17,3 +17,4 @@ MonoBehaviour:
   price: 300
   description: " 3\u53F7\u67AA 3\u53F7\u67AA 3\u53F7\u67AA 3\u53F7\u67AA 3\u53F7\u67AA "
   weaponPrefab: {fileID: 7510528619858064960, guid: 7ea4ac0022de91142aadeff877fa1824, type: 3}
+  icon: {fileID: 21300000, guid: ca62b9e9df2c3114b92aa9c16fba9c34, type: 3}

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85135934e41c25c4790299d0ae35764a, type: 3}
+  m_Name: W5_Data
+  m_EditorClassIdentifier: 
+  weaponID: Weapon_005
+  weaponName: "5\u53F7\u67AA"
+  price: 0
+  description: null
+  weaponPrefab: {fileID: 7510528619858064960, guid: 7ea4ac0022de91142aadeff877fa1824, type: 3}
+  icon: {fileID: 21300000, guid: 7773e119266de5a42b98e37642367ece, type: 3}

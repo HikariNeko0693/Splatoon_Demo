@@ -44,10 +44,30 @@ public class MovementInput : MonoBehaviour {
 		cam = Camera.main;
 		controller = this.GetComponent<CharacterController> ();
 	}
-	
-	void Update () {
 
-		InputMagnitude ();
+    void Update()
+    {
+        if (GameState.IsInputLocked)
+        {
+            // 清空输入值
+            InputX = 0;
+            InputZ = 0;
+            Speed = 0;
+
+            // 清空动画
+            anim.SetFloat("Blend", 0);
+            anim.SetFloat("X", 0);
+            anim.SetFloat("Y", 0);
+            anim.SetBool("shooting", false);
+
+            // 停止角色位移
+            verticalVel = 0;
+            blockRotationPlayer = false;
+
+            return;
+        }
+
+        InputMagnitude();
 
         isGrounded = controller.isGrounded;
         if (isGrounded)
@@ -59,7 +79,7 @@ public class MovementInput : MonoBehaviour {
         controller.Move(moveVector);
     }
 
-	void PlayerMoveAndRotation() {
+    void PlayerMoveAndRotation() {
 		InputX = Input.GetAxis("Horizontal");
 		InputZ = Input.GetAxis("Vertical");
 

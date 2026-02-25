@@ -5,5 +5,8 @@ using System.Collections.Generic;
 public class GameSaveData
 {
     public List<string> boughtWeaponIDs = new List<string>();
-    public int money = 300;   // 初始资金，可自行调整
+
+    public string equippedWeaponID = "Weapon_004";   // 鍒濆姝﹀櫒
+
+    public int money = 300;     // 鍒濆璧勯噾
 }
