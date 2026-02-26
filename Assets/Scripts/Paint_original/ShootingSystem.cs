@@ -13,7 +13,8 @@ public class ShootingSystem : MonoBehaviour
     [SerializeField] CinemachineFreeLook freeLookCamera;
     CinemachineImpulseSource impulseSource;
 
-    bool cameraDisabledByUI = false;
+    float baseXSpeed;
+    float baseYSpeed;
 
     void Start()
     {
@@ -22,6 +23,10 @@ public class ShootingSystem : MonoBehaviour
         if (freeLookCamera != null)
         {
             impulseSource = freeLookCamera.GetComponent<CinemachineImpulseSource>();
+            CameraSettings.Load();
+
+            baseXSpeed = freeLookCamera.m_XAxis.m_MaxSpeed;
+            baseYSpeed = freeLookCamera.m_YAxis.m_MaxSpeed;
         }
         else
         {
@@ -56,6 +61,32 @@ public class ShootingSystem : MonoBehaviour
 
     void Update()
     {
+        /* 找bug用
+        Debug.Log("LOCK: " + GameState.IsInputLocked +
+          " | MaxSpeedX: " + freeLookCamera.m_XAxis.m_MaxSpeed +
+          " | Enabled: " + freeLookCamera.enabled);
+        */
+
+        if (GameState.IsInputLocked)
+        {
+            inkParticle.Stop();
+            input.blockRotationPlayer = false;
+
+            if (freeLookCamera != null)
+            {
+                freeLookCamera.m_XAxis.m_MaxSpeed = 0;
+                freeLookCamera.m_YAxis.m_MaxSpeed = 0;
+            }
+
+            return;
+        }
+
+        if (freeLookCamera != null)
+        {
+            freeLookCamera.m_XAxis.m_MaxSpeed = baseXSpeed * CameraSettings.X;
+            freeLookCamera.m_YAxis.m_MaxSpeed = baseYSpeed * CameraSettings.Y;
+        }
+        /*
         // 结算ui弹出的时候需要锁住游戏内的输入
         if (GameState.IsInputLocked)
         {
@@ -81,13 +112,7 @@ public class ShootingSystem : MonoBehaviour
                 cameraDisabledByUI = false;
             }
         }
-
-        // 恢复输入轴
-        if (freeLookCamera != null)
-        {
-            freeLookCamera.m_XAxis.m_InputAxisName = "Mouse X";
-            freeLookCamera.m_YAxis.m_InputAxisName = "Mouse Y";
-        }
+        */
 
         Vector3 angle = parentController.localEulerAngles;
         bool pressing = Input.GetMouseButton(0);

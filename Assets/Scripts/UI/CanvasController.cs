@@ -38,7 +38,7 @@ public class CanvasController : MonoBehaviour
 
     public string playerTag = "Player";
 
-
+    public Cinemachine.CinemachineFreeLook freeLookCamera;
 
     void Awake()
     {
@@ -146,6 +146,7 @@ public class CanvasController : MonoBehaviour
 
         // 统一输入锁
         GameState.IsInputLocked = visible;
+        SetCameraAxisEnabled(!visible);
 
         // 打开 UI 时不要直接控制鼠标, 关闭 UI 时必须锁回鼠标
         if (visible)
@@ -166,7 +167,6 @@ public class CanvasController : MonoBehaviour
     public void SwitchToPage(int index)
     {
         if (index < 0 || index >= totalPages) return;
-        if (index == currentPageIndex) return;
 
         for (int i = 0; i < totalPages; i++)
         {
@@ -180,8 +180,12 @@ public class CanvasController : MonoBehaviour
         UpdateTopNavigation(index);
 
         currentPageIndex = index;
+
         UpdateCursorModeForPage(index);
+
         Debug.Log("[CanvasController] 切换到页面: " + GetPageName(index));
+        Debug.Log("Switch Page: " + index +
+          " | LockState: " + GameState.IsInputLocked);
     }
 
     private void UpdateTopNavigation(int index)
@@ -256,6 +260,26 @@ public class CanvasController : MonoBehaviour
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+        }
+    }
+
+    void SetCameraAxisEnabled(bool enabled)
+    {
+        if (freeLookCamera == null) return;
+
+        if (enabled)
+        {
+            freeLookCamera.m_XAxis.m_InputAxisName = "Mouse X";
+            freeLookCamera.m_YAxis.m_InputAxisName = "Mouse Y";
+            freeLookCamera.m_XAxis.m_MaxSpeed = 300;
+            freeLookCamera.m_YAxis.m_MaxSpeed = 2;
+        }
+        else
+        {
+            freeLookCamera.m_XAxis.m_InputAxisName = "";
+            freeLookCamera.m_YAxis.m_InputAxisName = "";
+            freeLookCamera.m_XAxis.m_MaxSpeed = 0;
+            freeLookCamera.m_YAxis.m_MaxSpeed = 0;
         }
     }
 }

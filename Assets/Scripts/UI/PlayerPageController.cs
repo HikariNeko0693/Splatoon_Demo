@@ -212,13 +212,4 @@ public class PlayerPageController : MonoBehaviour
             }
         }
     }
-    void OnDisable()
-    {
-        GameState.IsInputLocked = false;
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-
-        Debug.Log("PlayerPage Disabled - Input Restored");
-    }
 }
