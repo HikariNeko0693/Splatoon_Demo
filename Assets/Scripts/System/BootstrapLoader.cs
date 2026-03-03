@@ -5,24 +5,23 @@ using UnityEngine.SceneManagement;
 public class BootstrapLoader : MonoBehaviour
 {
     public string uiSceneName = "UI";
-    public string firstSceneName = "MixAndJam";     // ´óÌü
+    public string firstSceneName = "MixAndJam";
 
     IEnumerator Start()
     {
-        yield return SceneManager.LoadSceneAsync("UI", LoadSceneMode.Additive);
+        // åŠ è½½ UI
+        yield return SceneManager.LoadSceneAsync(uiSceneName, LoadSceneMode.Additive);
 
-        var asyncLoad = SceneManager.LoadSceneAsync(firstSceneName, LoadSceneMode.Additive);
-        yield return asyncLoad;
-
-        Debug.Log("µ±Ç° ActiveScene ÊÇ: " + SceneManager.GetActiveScene().name);
+        // åŠ è½½å¤§å…
+        yield return SceneManager.LoadSceneAsync(firstSceneName, LoadSceneMode.Additive);
 
         Scene loadedScene = SceneManager.GetSceneByName(firstSceneName);
         SceneManager.SetActiveScene(loadedScene);
 
-        Debug.Log("ÇĞ»»ºó ActiveScene ÊÇ: " + SceneManager.GetActiveScene().name);
-
         SceneLoader.Instance.SetInitialScene(firstSceneName);
 
-        Destroy(gameObject);
+        // ä¸é”€æ¯æ•´ä¸ª Bootstrap.scene
+        // åªé”€æ¯ Loader è„šæœ¬
+        Destroy(this);
     }
 }

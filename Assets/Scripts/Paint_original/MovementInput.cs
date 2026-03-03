@@ -39,7 +39,8 @@ public class MovementInput : MonoBehaviour {
     public float verticalVel;
     private Vector3 moveVector;
 
-	void Start () {
+	void Start () 
+    {
 		anim = this.GetComponent<Animator> ();
 		cam = Camera.main;
 		controller = this.GetComponent<CharacterController> ();
@@ -47,65 +48,78 @@ public class MovementInput : MonoBehaviour {
 
     void Update()
     {
-        if (GameState.IsInputLocked)
+        // 新架构核心判断
+        if (!GameState.IsPlayerControlEnabled)
         {
-            // 清空输入值
-            InputX = 0;
-            InputZ = 0;
-            Speed = 0;
-
-            // 清空动画
-            anim.SetFloat("Blend", 0);
-            anim.SetFloat("X", 0);
-            anim.SetFloat("Y", 0);
-            anim.SetBool("shooting", false);
-
-            // 停止角色位移
-            verticalVel = 0;
-            blockRotationPlayer = false;
-
+            ResetMovementState();
             return;
         }
 
         InputMagnitude();
 
         isGrounded = controller.isGrounded;
-        if (isGrounded)
-            verticalVel -= 0;
+
+        if (!isGrounded)
+            verticalVel -= 1f;
         else
-            verticalVel -= 1;
+            verticalVel = -1f; // 轻微贴地，防止浮空
 
         moveVector = new Vector3(0, verticalVel * .2f * Time.deltaTime, 0);
         controller.Move(moveVector);
     }
 
-    void PlayerMoveAndRotation() {
-		InputX = Input.GetAxis("Horizontal");
-		InputZ = Input.GetAxis("Vertical");
+    void ResetMovementState()
+    {
+        InputX = 0;
+        InputZ = 0;
+        Speed = 0;
 
-		var camera = Camera.main;
-		var forward = cam.transform.forward;
-		var right = cam.transform.right;
+        verticalVel = 0;
+        blockRotationPlayer = false;
 
-		forward.y = 0f;
-		right.y = 0f;
+        if (anim != null)
+        {
+            anim.SetFloat("Blend", 0);
+            anim.SetFloat("X", 0);
+            anim.SetFloat("Y", 0);
+            anim.SetBool("shooting", false);
+        }
+    }
 
-		forward.Normalize();
-		right.Normalize();
+    void PlayerMoveAndRotation()
+    {
+        InputX = Input.GetAxis("Horizontal");
+        InputZ = Input.GetAxis("Vertical");
 
-		desiredMoveDirection = forward * InputZ + right * InputX;
+        var forward = cam.transform.forward;
+        var right = cam.transform.right;
 
-		if (blockRotationPlayer == false) {
-			//Camera
-			transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(desiredMoveDirection), desiredRotationSpeed);
-			controller.Move(desiredMoveDirection * Time.deltaTime * Velocity);
-		}
-		else
-		{
-			//Strafe
-			controller.Move((transform.forward * InputZ + transform.right  * InputX) * Time.deltaTime * Velocity);
-		}
-	}
+        forward.y = 0f;
+        right.y = 0f;
+
+        forward.Normalize();
+        right.Normalize();
+
+        desiredMoveDirection = forward * InputZ + right * InputX;
+
+        if (!blockRotationPlayer)
+        {
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                Quaternion.LookRotation(desiredMoveDirection),
+                desiredRotationSpeed
+            );
+
+            controller.Move(desiredMoveDirection * Time.deltaTime * Velocity);
+        }
+        else
+        {
+            controller.Move(
+                (transform.forward * InputZ + transform.right * InputX)
+                * Time.deltaTime * Velocity
+            );
+        }
+    }
 
     public void LookAt(Vector3 pos)
     {
@@ -117,13 +131,22 @@ public class MovementInput : MonoBehaviour {
         var forward = cam.transform.forward;
 
         desiredMoveDirection = forward;
-		Quaternion lookAtRotation = Quaternion.LookRotation(desiredMoveDirection);
-		Quaternion lookAtRotationOnly_Y = Quaternion.Euler(transform.rotation.eulerAngles.x, lookAtRotation.eulerAngles.y, transform.rotation.eulerAngles.z);
 
-		t.rotation = Quaternion.Slerp(transform.rotation, lookAtRotationOnly_Y, desiredRotationSpeed);
-	}
+        Quaternion lookAtRotation = Quaternion.LookRotation(desiredMoveDirection);
+        Quaternion lookAtRotationOnly_Y = Quaternion.Euler(
+            transform.rotation.eulerAngles.x,
+            lookAtRotation.eulerAngles.y,
+            transform.rotation.eulerAngles.z
+        );
 
-	void InputMagnitude() {
+        t.rotation = Quaternion.Slerp(
+            transform.rotation,
+            lookAtRotationOnly_Y,
+            desiredRotationSpeed
+        );
+    }
+
+    void InputMagnitude() {
 		//Calculate Input Vectors
 		InputX = Input.GetAxis ("Horizontal");
 		InputZ = Input.GetAxis ("Vertical");

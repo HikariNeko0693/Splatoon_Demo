@@ -14,8 +14,4 @@ public static class GameState
 
     public static bool IsPlayerControlEnabled =>
         CurrentMode == GameMode.Gameplay;
-
-    public static bool IsTimePaused =>
-        CurrentMode == GameMode.Pause ||
-        CurrentMode == GameMode.WinScreen;
 }

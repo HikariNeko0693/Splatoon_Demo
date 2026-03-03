@@ -36,17 +36,19 @@ public class PlayerPageController : MonoBehaviour
 
     void OnEnable()
     {
-        GameState.IsInputLocked = true;
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        // 不再控制输入模式
+        // 不再操作 GameState
+        // 只负责刷新 UI 数据
 
         LoadOwnedWeapons();
+
         originalWeaponID = SaveManager.Instance.CurrentData.equippedWeaponID;
         selectedWeaponID = originalWeaponID;
 
         currentPage = 0;
+
         RefreshPage();
+
         Debug.Log("PlayerPage Enabled");
     }
 

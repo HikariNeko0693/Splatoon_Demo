@@ -44,12 +44,16 @@ public class ShootingSystem : MonoBehaviour
 
         if (!GameState.IsPlayerControlEnabled)
         {
-            // 停止射击粒子
-            if (inkParticle != null && inkParticle.isPlaying)
+            if (inkParticle.isPlaying)
                 inkParticle.Stop();
 
-            // 不允许角色旋转
             input.blockRotationPlayer = false;
+
+            if (freeLookCamera != null)
+            {
+                freeLookCamera.m_XAxis.m_MaxSpeed = 0f;
+                freeLookCamera.m_YAxis.m_MaxSpeed = 0f;
+            }
 
             return;
         }

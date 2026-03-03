@@ -33,8 +33,8 @@ public class LevelConfirmUI : MonoBehaviour
 
         visualRoot.SetActive(true);
 
-        Time.timeScale = 0f;
-        GameState.IsInputLocked = true;
+        // 进入暂停模式（自动暂停时间 + 锁输入）
+        InputModeManager.SetMode(GameMode.Pause);
 
         UpdateMessage();
     }
@@ -72,8 +72,8 @@ public class LevelConfirmUI : MonoBehaviour
 
     private void Close()
     {
-        Time.timeScale = 1f;
-        GameState.IsInputLocked = false;
+        // 恢复 Gameplay 模式（自动恢复时间 + 恢复输入）
+        InputModeManager.SetMode(GameMode.Gameplay);
 
         visualRoot.SetActive(false);
     }

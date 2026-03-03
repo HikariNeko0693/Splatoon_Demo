@@ -25,6 +25,7 @@ public class Level1UI : MonoBehaviour
         hasShown = true;
 
         winPanel.SetActive(true);
+        // 进入胜利模式（自动暂停时间 + 锁输入）
         InputModeManager.SetMode(GameMode.WinScreen);
     }
 
@@ -32,20 +33,27 @@ public class Level1UI : MonoBehaviour
     {
         winPanel.SetActive(false);
 
+        // 恢复 Gameplay 模式
         InputModeManager.SetMode(GameMode.Gameplay);
 
         LevelManager.AdvanceLevel();
 
         if (LevelManager.IsAllCompleted())
-            SceneManager.LoadScene("MixAndJam");
+            SceneLoader.Instance.SwitchScene("MixAndJam");
         else
             LevelManager.LoadCurrentLevel();
     }
 
     public void BackToLobby()
     {
-        GameState.IsInputLocked = false;    //解锁
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("MixAndJam");    // 即Lobby，这里保留了原项目的场景名
+        // 恢复正常模式
+        InputModeManager.SetMode(GameMode.Gameplay);
+
+        SceneLoader.Instance.SwitchScene("MixAndJam");
+    }
+
+    public void DebugClickTest()
+    {
+        Debug.Log("BUTTON CLICKED");
     }
 }

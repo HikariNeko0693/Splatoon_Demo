@@ -68,56 +68,37 @@ public class CanvasController : MonoBehaviour
 
     void Update()
     {
-        // 切换键：只在允许的 Hub 场景中生效（避免在 Game 场景误打开）
-        if (Input.GetKeyDown(toggleKey))
+        // 只有在 Gameplay 模式才允许按 M 打开
+        if (GameState.CurrentMode == GameMode.Gameplay &&
+            Input.GetKeyDown(toggleKey))
         {
             string active = SceneManager.GetActiveScene().name;
-            // 若 hubSceneNames 为空则允许在任何场景打开（兼容）
-            if (hubSceneNames == null || hubSceneNames.Count == 0 || hubSceneNames.Contains(active))
+
+            if (hubSceneNames == null ||
+                hubSceneNames.Count == 0 ||
+                hubSceneNames.Contains(active))
             {
                 ToggleUI();
             }
-            else
-            {
-                // 在非 Hub 场景按 M 不做任何事（或你可以允许打开）
-                Debug.Log($"[CanvasController] 当前场景 {active} 不允许用 {toggleKey} 打开 UI。");
-            }
         }
 
-        // Esc 键关闭（如果 UI 打开）
-        if (isUIOpen && Input.GetKeyDown(closeKey))
+        // Esc 关闭（只在 UIOverlay 模式）
+        if (GameState.CurrentMode == GameMode.UIOverlay &&
+            Input.GetKeyDown(closeKey))
         {
             SetUIVisibility(false);
         }
 
-        // 导航快捷键（只在 UI 打开时生效）
-        if (isUIOpen)
+        // 翻页（只在 UIOverlay）
+        if (GameState.CurrentMode == GameMode.UIOverlay)
         {
-            // 左/右 翻页（你之前用 A/D），保留
             if (Input.GetKeyDown(KeyCode.A))
             {
-                Debug.Log("D");
                 SwitchToPage((currentPageIndex - 1 + totalPages) % totalPages);
             }
             else if (Input.GetKeyDown(KeyCode.D))
             {
                 SwitchToPage((currentPageIndex + 1) % totalPages);
-            }
-        }
-        // Debug.Log("当前 ActiveScene: " + SceneManager.GetActiveScene().name);
-        if (Input.GetMouseButtonDown(0))
-        {
-            var pointerData = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
-            pointerData.position = Input.mousePosition;
-
-            var results = new List<UnityEngine.EventSystems.RaycastResult>();
-            UnityEngine.EventSystems.EventSystem.current.RaycastAll(pointerData, results);
-
-            Debug.Log("UI Hit Count: " + results.Count);
-
-            foreach (var r in results)
-            {
-                Debug.Log("Hit: " + r.gameObject.name);
             }
         }
     }
@@ -169,8 +150,18 @@ public class CanvasController : MonoBehaviour
     {
         if (uiRoot == null)
         {
-            Debug.LogWarning("[CanvasController] uiRoot 未设置，无法切换 UI 可见性。");
+            Debug.LogWarning("[CanvasController] uiRoot 未设置。");
             return;
+        }
+
+        // 防止重复设置
+        if (!force)
+        {
+            if (visible && GameState.CurrentMode != GameMode.Gameplay)
+                return;
+
+            if (!visible && GameState.CurrentMode != GameMode.UIOverlay)
+                return;
         }
 
         uiRoot.SetActive(visible);
@@ -178,7 +169,6 @@ public class CanvasController : MonoBehaviour
 
         if (visible)
         {
-            // 进入 UIOverlay 模式
             InputModeManager.SetMode(GameMode.UIOverlay);
 
             if (totalPages > 0)
@@ -186,7 +176,6 @@ public class CanvasController : MonoBehaviour
         }
         else
         {
-            // 返回 Gameplay 模式
             InputModeManager.SetMode(GameMode.Gameplay);
 
             FindObjectOfType<PlayerPageController>()?.CommitSelection();
@@ -215,7 +204,7 @@ public class CanvasController : MonoBehaviour
 
         Debug.Log("[CanvasController] 切换到页面: " + GetPageName(index));
         Debug.Log("Switch Page: " + index +
-          " | LockState: " + GameState.IsInputLocked);
+          " | Mode: " + GameState.CurrentMode);
     }
 
     private void UpdateTopNavigation(int index)

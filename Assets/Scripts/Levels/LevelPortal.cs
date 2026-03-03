@@ -20,6 +20,11 @@ public class LevelPortal : MonoBehaviour
         {
             Debug.Log("Entering Level");
 
+            if (LevelManager.IsAllCompleted())
+            {
+                LevelManager.ResetProgress();
+            }
+
             LevelManager.LoadCurrentLevel();
         }
     }

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public static class LevelManager
 {
@@ -19,10 +18,11 @@ public static class LevelManager
 
     public static void LoadCurrentLevel()
     {
-        if (UnlockedLevel <= MaxLevel)
-        {
-            SceneManager.LoadScene(levelScenes[UnlockedLevel - 1]);
-        }
+        int levelToLoad = Mathf.Clamp(UnlockedLevel, 1, MaxLevel);
+
+        string sceneName = levelScenes[levelToLoad - 1];
+
+        SceneLoader.Instance.SwitchScene(sceneName);
     }
 
     public static void AdvanceLevel()
