@@ -11,6 +11,9 @@ public class ShopWeaponSlot : MonoBehaviour
     public TMP_Text priceText;
     public GameObject soldObject;
 
+    [Header("Selection Visual")]
+    public GameObject selectionImage;
+
     public bool isSold;
 
     private void Start()
@@ -37,6 +40,9 @@ public class ShopWeaponSlot : MonoBehaviour
 
     public void SetSelected(bool selected)
     {
+        if (selectionImage != null)
+            selectionImage.SetActive(selected);
+
         if (selected)
         {
             transform.localScale = Vector3.one * 1.1f;

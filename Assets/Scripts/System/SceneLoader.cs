@@ -10,6 +10,8 @@ public class SceneLoader : MonoBehaviour
 
     private const string UISceneName = "UI";
 
+    [SerializeField] private float minLoadingTime = 1.5f;
+
     void Awake()
     {
         if (Instance != null)
@@ -22,34 +24,118 @@ public class SceneLoader : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    // ÓÉ Bootstrap µ÷ÓÃ
+    // ç”± Bootstrap è°ƒç”¨
     public void SetInitialScene(string sceneName)
     {
         currentGameplayScene = sceneName;
-        Debug.Log("³õÊ¼ GameplayScene = " + currentGameplayScene);
+        Debug.Log("åˆå§‹ GameplayScene = " + currentGameplayScene);
     }
 
     public void SwitchScene(string sceneName)
     {
         if (sceneName == currentGameplayScene)
         {
-            Debug.Log("ÒÑÔÚÄ¿±ê³¡¾°£¬ÎŞĞèÇĞ»»: " + sceneName);
+            Debug.Log("å·²åœ¨ç›®æ ‡åœºæ™¯ï¼Œæ— éœ€åˆ‡æ¢: " + sceneName);
             return;
         }
 
         StartCoroutine(SwitchRoutine(sceneName));
     }
-
+    /*
     IEnumerator SwitchRoutine(string sceneName)
     {
-        Debug.Log("×¼±¸ÇĞ»»³¡¾°: " + sceneName);
-        Debug.Log("µ±Ç°¼ÇÂ¼µÄ GameplayScene = " + currentGameplayScene);
+        string oldSceneName = currentGameplayScene;
 
-        // ÓÀÔ¶²»Ğ¶ÔØ UI
-        if (!string.IsNullOrEmpty(currentGameplayScene)
-            && currentGameplayScene != UISceneName)
+        // æ˜¾ç¤º Loading UI
+        LoadingUI.Instance.Show();
+
+        // Fade Out
+        yield return LoadingUI.Instance.FadeOut();
+
+        // å¼€å§‹å¼‚æ­¥åŠ è½½ï¼ˆä¸ç«‹å³æ¿€æ´»ï¼‰
+        AsyncOperation asyncLoad =
+            SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+
+        asyncLoad.allowSceneActivation = false;
+
+        // è¿›åº¦æ›´æ–°
+        while (asyncLoad.progress < 0.9f)
         {
-            Scene oldScene = SceneManager.GetSceneByName(currentGameplayScene);
+            float progress = Mathf.Clamp01(asyncLoad.progress / 0.9f);
+            LoadingUI.Instance.SetProgress(progress);
+            yield return null;
+        }
+
+        // ç¡®ä¿è¿›åº¦æ¡åˆ° 100%
+        LoadingUI.Instance.SetProgress(1f);
+
+        // å…è®¸æ¿€æ´»
+        asyncLoad.allowSceneActivation = true;
+
+        while (!asyncLoad.isDone)
+            yield return null;
+
+        yield return null;
+
+        // è®¾ç½® Active Scene
+        Scene targetScene = SceneManager.GetSceneByName(sceneName);
+        SceneManager.SetActiveScene(targetScene);
+
+        // å¼ºåˆ¶åˆ·æ–°ç¯å¢ƒï¼ˆé˜²æ­¢å…‰ç…§å¼‚å¸¸ï¼‰
+        DynamicGI.UpdateEnvironment();
+
+        currentGameplayScene = sceneName;
+
+        // å¸è½½æ—§åœºæ™¯
+        if (!string.IsNullOrEmpty(oldSceneName)
+            && oldSceneName != UISceneName)
+        {
+            Scene oldScene = SceneManager.GetSceneByName(oldSceneName);
+
+            if (oldScene.isLoaded)
+                yield return SceneManager.UnloadSceneAsync(oldScene);
+        }
+
+        // Fade In
+        yield return LoadingUI.Instance.FadeIn();
+
+        // éšè— Loading UI
+        LoadingUI.Instance.Hide();
+    }
+    */
+    IEnumerator SwitchRoutine(string sceneName)
+    {
+        Debug.Log("å‡†å¤‡åˆ‡æ¢åœºæ™¯: " + sceneName);
+        Debug.Log("å½“å‰è®°å½•çš„ GameplayScene = " + currentGameplayScene);
+
+        string oldSceneName = currentGameplayScene;
+
+        // å…ˆåŠ è½½æ–°åœºæ™¯ï¼ˆAdditiveï¼‰
+        Scene targetScene = SceneManager.GetSceneByName(sceneName);
+
+        if (!targetScene.isLoaded)
+        {
+            yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+        }
+
+        // ç­‰ä¸€å¸§ï¼Œç¡®ä¿åˆå§‹åŒ–å®Œæˆï¼ˆéå¸¸å…³é”®ï¼‰
+        yield return null;
+
+        // è®¾ç½®ä¸º Active Scene
+        targetScene = SceneManager.GetSceneByName(sceneName);
+        if (targetScene.IsValid())
+        {
+            SceneManager.SetActiveScene(targetScene);
+            Debug.Log("ActiveScene å·²åˆ‡æ¢ä¸º: " + targetScene.name);
+        }
+
+        currentGameplayScene = sceneName;
+
+        // å†å¸è½½æ—§ Gameplay åœºæ™¯ï¼ˆä¸åŠ¨ UIï¼‰
+        if (!string.IsNullOrEmpty(oldSceneName)
+            && oldSceneName != UISceneName)
+        {
+            Scene oldScene = SceneManager.GetSceneByName(oldSceneName);
 
             if (oldScene.isLoaded)
             {
@@ -57,24 +143,7 @@ public class SceneLoader : MonoBehaviour
             }
         }
 
-        // Èç¹ûÄ¿±ê³¡¾°»¹Ã»¼ÓÔØ£¬²Å¼ÓÔØ
-        Scene targetScene = SceneManager.GetSceneByName(sceneName);
-        if (!targetScene.isLoaded)
-        {
-            yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-        }
-
-        // ÉèÖÃ ActiveScene
-        targetScene = SceneManager.GetSceneByName(sceneName);
-        if (targetScene.IsValid())
-        {
-            SceneManager.SetActiveScene(targetScene);
-            Debug.Log("ActiveScene ÒÑÇĞ»»Îª: " + targetScene.name);
-        }
-
-        currentGameplayScene = sceneName;
-
-        // ÇĞ³¡¾°ºóÇ¿ÖÆ¹Ø±Õ UI
+        // å…³é—­ UI
         CanvasController controller = FindObjectOfType<CanvasController>();
         if (controller != null)
         {

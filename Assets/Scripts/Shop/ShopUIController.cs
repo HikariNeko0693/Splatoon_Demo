@@ -102,7 +102,11 @@ public class ShopUIController : MonoBehaviour
     void SelectSlot(int index)
     {
         for (int i = 0; i < slots.Length; i++)
-            slots[i].SetSelected(i == index);
+        {
+            bool isCurrent = (i == index);
+
+            slots[i].SetSelected(isCurrent);
+        }
 
         isFailedState = false;
         PlayDescription();
