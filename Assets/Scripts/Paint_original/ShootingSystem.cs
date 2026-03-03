@@ -34,31 +34,6 @@ public class ShootingSystem : MonoBehaviour
         }
     }
 
-    /* 原项目版本，由于需要加入输入锁遂进行修改
-    void Update()
-    {
-        Vector3 angle = parentController.localEulerAngles;
-        input.blockRotationPlayer = Input.GetMouseButton(0);
-        bool pressing = Input.GetMouseButton(0);
-        
-        if (Input.GetMouseButton(0))
-        {
-            VisualPolish();
-            input.RotateToCamera(transform);
-        }
-        
-        if (Input.GetMouseButtonDown(0))
-            inkParticle.Play();
-        else if (Input.GetMouseButtonUp(0))
-            inkParticle.Stop();
-            
-        parentController.localEulerAngles = new Vector3(
-            Mathf.LerpAngle(parentController.localEulerAngles.x, 
-            pressing ? RemapCamera(freeLookCamera.m_YAxis.Value, 0, 1, -25, 25) : 0, .3f), 
-            angle.y, angle.z);
-    }
-    */
-
     void Update()
     {
         /* 找bug用
@@ -67,16 +42,14 @@ public class ShootingSystem : MonoBehaviour
           " | Enabled: " + freeLookCamera.enabled);
         */
 
-        if (GameState.IsInputLocked)
+        if (!GameState.IsPlayerControlEnabled)
         {
-            inkParticle.Stop();
-            input.blockRotationPlayer = false;
+            // 停止射击粒子
+            if (inkParticle != null && inkParticle.isPlaying)
+                inkParticle.Stop();
 
-            if (freeLookCamera != null)
-            {
-                freeLookCamera.m_XAxis.m_MaxSpeed = 0;
-                freeLookCamera.m_YAxis.m_MaxSpeed = 0;
-            }
+            // 不允许角色旋转
+            input.blockRotationPlayer = false;
 
             return;
         }
@@ -86,33 +59,6 @@ public class ShootingSystem : MonoBehaviour
             freeLookCamera.m_XAxis.m_MaxSpeed = baseXSpeed * CameraSettings.X;
             freeLookCamera.m_YAxis.m_MaxSpeed = baseYSpeed * CameraSettings.Y;
         }
-        /*
-        // 结算ui弹出的时候需要锁住游戏内的输入
-        if (GameState.IsInputLocked)
-        {
-            if (!cameraDisabledByUI)
-            {
-                inkParticle.Stop();
-                input.blockRotationPlayer = false;
-
-                if (freeLookCamera != null)
-                    freeLookCamera.enabled = false;
-
-                cameraDisabledByUI = true;
-            }
-            return;
-        }
-        else
-        {
-            if (cameraDisabledByUI)
-            {
-                if (freeLookCamera != null)
-                    freeLookCamera.enabled = true;
-
-                cameraDisabledByUI = false;
-            }
-        }
-        */
 
         Vector3 angle = parentController.localEulerAngles;
         bool pressing = Input.GetMouseButton(0);
@@ -127,8 +73,6 @@ public class ShootingSystem : MonoBehaviour
         // inkParticle.Play(true);
         if (Input.GetMouseButtonDown(0))
         {
-            //inkParticle.transform.position = splatGunNozzle.position;
-            //inkParticle.transform.rotation = splatGunNozzle.rotation;
             inkParticle?.Play();
         }
         else if (Input.GetMouseButtonUp(0))

@@ -38,6 +38,9 @@ public class SaveManager : MonoBehaviour
             // 安全校验（防止旧存档字段缺失）
             if (CurrentData.boughtWeaponIDs == null)
                 CurrentData.boughtWeaponIDs = new List<string>();
+
+            if (CurrentData.unlockedLevel <= 0)
+                CurrentData.unlockedLevel = 1;
         }
         else
         {

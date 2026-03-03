@@ -96,6 +96,7 @@ public class CanvasController : MonoBehaviour
             // 左/右 翻页（你之前用 A/D），保留
             if (Input.GetKeyDown(KeyCode.A))
             {
+                Debug.Log("D");
                 SwitchToPage((currentPageIndex - 1 + totalPages) % totalPages);
             }
             else if (Input.GetKeyDown(KeyCode.D))
@@ -133,6 +134,7 @@ public class CanvasController : MonoBehaviour
     /// 外部调用：强制设置 UI 可见性。
     /// force = true 将不执行场景检测或者额外逻辑（用于初始化）
     /// </summary>
+    /*
     public void SetUIVisibility(bool visible, bool force = false)
     {
         if (uiRoot == null)
@@ -160,6 +162,34 @@ public class CanvasController : MonoBehaviour
 
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+        }
+    }
+    */
+    public void SetUIVisibility(bool visible, bool force = false)
+    {
+        if (uiRoot == null)
+        {
+            Debug.LogWarning("[CanvasController] uiRoot 未设置，无法切换 UI 可见性。");
+            return;
+        }
+
+        uiRoot.SetActive(visible);
+        isUIOpen = visible;
+
+        if (visible)
+        {
+            // 进入 UIOverlay 模式
+            InputModeManager.SetMode(GameMode.UIOverlay);
+
+            if (totalPages > 0)
+                SwitchToPage(currentPageIndex);
+        }
+        else
+        {
+            // 返回 Gameplay 模式
+            InputModeManager.SetMode(GameMode.Gameplay);
+
+            FindObjectOfType<PlayerPageController>()?.CommitSelection();
         }
     }
 
@@ -263,6 +293,7 @@ public class CanvasController : MonoBehaviour
         }
     }
 
+    /*
     void SetCameraAxisEnabled(bool enabled)
     {
         if (freeLookCamera == null) return;
@@ -282,4 +313,5 @@ public class CanvasController : MonoBehaviour
             freeLookCamera.m_YAxis.m_MaxSpeed = 0;
         }
     }
+    */
 }
