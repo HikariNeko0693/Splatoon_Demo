@@ -166,8 +166,14 @@ public class PlayerPageController : MonoBehaviour
 
         Debug.Log("Selected weapon ID: " + selectedWeaponID);
 
+        // 更新当前武器
         weaponManager.EquipWeapon(selectedWeaponID);
 
+        // 更新存档
+        SaveManager.Instance.CurrentData.equippedWeaponID = selectedWeaponID;
+        SaveManager.Instance.Save();
+
+        // 更新 UI 高亮
         UpdateSelectionHighlight();
     }
 

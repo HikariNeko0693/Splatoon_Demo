@@ -3,7 +3,6 @@ using UnityEngine;
 public class Level2UI : MonoBehaviour
 {
     public GameObject winPanel;
-
     bool hasShown = false;
 
     void OnEnable()
@@ -22,19 +21,19 @@ public class Level2UI : MonoBehaviour
         hasShown = true;
 
         winPanel.SetActive(true);
-
         InputModeManager.SetMode(GameMode.WinScreen);
+
+        Debug.Log("[Level2UI] Level2 completed. Current UnlockedLevel = " + LevelManager.GetCurrentLevelNumber());
+
+        LevelManager.ResetProgress(); // 保存后 UnlockedLevel = 1
     }
 
     public void BackToLobby()
     {
         winPanel.SetActive(false);
-
-        // 恢复 Gameplay 模式
         InputModeManager.SetMode(GameMode.Gameplay);
 
-        LevelManager.AdvanceLevel();
-
+        // 不再 AdvanceLevel，直接切回大厅
         SceneLoader.Instance.SwitchScene("MixAndJam");
     }
 }

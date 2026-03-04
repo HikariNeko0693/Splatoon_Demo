@@ -18,13 +18,12 @@ public class LevelPortal : MonoBehaviour
     {
         if (canInteract && Input.GetKeyDown(KeyCode.E))
         {
-            Debug.Log("Entering Level");
-
             if (LevelManager.IsAllCompleted())
             {
+                Debug.Log("[LevelPortal] All levels completed, resetting progress.");
                 LevelManager.ResetProgress();
             }
-
+            Debug.Log("[LevelPortal] Loading current level: " + LevelManager.GetCurrentLevelNumber());
             LevelManager.LoadCurrentLevel();
         }
     }
@@ -53,14 +52,13 @@ public class LevelPortal : MonoBehaviour
     {
         if (LevelManager.IsAllCompleted())
         {
-            hintText.text =
-                "All levels completed.\nPress E to Restart";
+            hintText.text = "All levels completed.\nPress E to Restart";
+            LevelManager.ResetProgress(); // 回到 Level1
         }
         else
         {
             int level = LevelManager.GetCurrentLevelNumber();
-            hintText.text =
-                $"Enter Level {level}?\nPress E to Enter";
+            hintText.text = $"Enter Level {level}?\nPress E to Enter";
         }
     }
 }

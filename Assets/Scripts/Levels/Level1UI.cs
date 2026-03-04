@@ -25,30 +25,42 @@ public class Level1UI : MonoBehaviour
         hasShown = true;
 
         winPanel.SetActive(true);
-        // 进入胜利模式（自动暂停时间 + 锁输入）
         InputModeManager.SetMode(GameMode.WinScreen);
+
+        // 只有在通关普通关卡时才 AdvanceLevel
+        if (!LevelManager.IsAllCompleted())
+        {
+            LevelManager.AdvanceLevel();
+            Debug.Log("[Level1UI] Advanced to next level. Current UnlockedLevel = " + LevelManager.GetCurrentLevelNumber());
+        }
+        else
+        {
+            Debug.Log("[Level1UI] Last level completed. UnlockedLevel = " + LevelManager.GetCurrentLevelNumber());
+        }
     }
 
     public void NextLevel()
     {
         winPanel.SetActive(false);
-
-        // 恢复 Gameplay 模式
         InputModeManager.SetMode(GameMode.Gameplay);
 
-        LevelManager.AdvanceLevel();
-
+        // 跳过 AdvanceLevel，因为 ShowWin 已经处理
         if (LevelManager.IsAllCompleted())
+        {
             SceneLoader.Instance.SwitchScene("MixAndJam");
+        }
         else
+        {
             LevelManager.LoadCurrentLevel();
+        }
     }
 
     public void BackToLobby()
     {
-        // 恢复正常模式
+        winPanel.SetActive(false);
         InputModeManager.SetMode(GameMode.Gameplay);
 
+        // 不再 AdvanceLevel 或修改存档
         SceneLoader.Instance.SwitchScene("MixAndJam");
     }
 
