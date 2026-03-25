@@ -74,7 +74,7 @@ public class ShootingSystem : MonoBehaviour
             input.RotateToCamera(transform);
         }
 
-        // inkParticle.Play(true);
+        // 只负责驱动喷射行为与视觉表现，真正的“落墨”发生在粒子碰撞后，由 ParticlesController 处理
         if (Input.GetMouseButtonDown(0))
         {
             inkParticle?.Play();

@@ -27,10 +27,11 @@ public class PaintManager : Singleton<PaintManager>{
         
         paintMaterial = new Material(texturePaint);
         extendMaterial = new Material(extendIslands);
-        command = new CommandBuffer();
+        command = new CommandBuffer();  // 把多步 GPU 操作打包执行
         command.name = "CommmandBuffer - " + gameObject.name;
     }
 
+    // 初始化每个 Paintable 的 UV 岛纹理，预生成 UV 信息，供后续 extend shader 做边缘扩展使用
     public void initTextures(Paintable paintable){
         RenderTexture mask = paintable.getMask();
         RenderTexture uvIslands = paintable.getUVIslands();
@@ -50,7 +51,10 @@ public class PaintManager : Singleton<PaintManager>{
         command.Clear();
     }
 
-
+    // 一次完整的涂墨流程：
+    // 1. 在 mask 上写入原始墨迹
+    // 2. 拷贝到 support 作为辅助纹理
+    // 3. 结合 UV 岛信息生成 extend，作为最终显示结果
     public void paint(Paintable paintable, Vector3 pos, float radius = 1f, float hardness = .5f, float strength = .5f, Color? color = null){
         RenderTexture mask = paintable.getMask();
         RenderTexture uvIslands = paintable.getUVIslands();

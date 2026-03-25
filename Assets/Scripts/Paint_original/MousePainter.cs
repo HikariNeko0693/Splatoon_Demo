@@ -26,11 +26,10 @@ public class MousePainter : MonoBehaviour{
                 transform.position = hit.point;
                 Paintable p = hit.collider.GetComponent<Paintable>();
                 if(p != null){
+                    // 调试/测试入口：通过鼠标点击直接验证 Raycast 命中后的上色链路
                     PaintManager.instance.paint(p, hit.point, radius, hardness, strength, paintColor);
                 }
             }
         }
-
     }
-
 }

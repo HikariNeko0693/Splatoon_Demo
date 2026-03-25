@@ -1,43 +1,129 @@
+# Unity 仿 Splatoon 涂墨玩法 Demo
 
-<p align="center">
-    <img width="400px" src="http://mixandjam.com/wp-content/uploads/2019/11/git.png">    
-</p>
+一个基于 Unity 的单机关卡 Demo，参考《Splatoon3》的涂墨玩法实现。  
+项目围绕客户端系统设计展开，涵盖输入管理、UI 架构、数据驱动与存档系统等模块，并整合为完整游戏流程。
 
-# Splatoon's Ink System| Mix and Jam 
+---
 
-<p align="center">
-<img width="900px" src="https://github.com/mixandjam/Splatoon-Ink/blob/main/git-banner.png">
-</p>
+## 核心设计亮点
 
-This is the official respository for the episode <b>#27</b> of the [Mix and Jam Youtube Channel](https://www.youtube.com/c/MixAndJam)!
+- 状态驱动输入系统
+- Additive Scene UI 架构
+- 数据驱动背包与商店系统
+- 统一存档系统（单一数据源）
+- 涂墨覆盖率统计与胜利判定
 
-## Getting Started
+---
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
+## 项目演示
 
-### Prerequisites
+B站视频  
+https://www.bilibili.com/video/BV1iMXEB5E1e
 
--  Unity ver. 2020.2 or higher
+---
 
-### Running the project
+## 核心系统设计
 
-After cloning or downloading the repository, open the root project folder in unity and press the Play button.
+### 1. 输入系统
 
-You can see a running demo of the project in [this video](https://youtu.be/FR618z5xEiM).
+**问题**：多个系统（移动、相机、UI）同时响应输入，导致操作冲突与状态不一致。  
 
-## Built With
+**设计**：引入状态驱动输入模型，通过 `GameState` 枚举定义输入状态（Gameplay / UIOverlay / Pause / WinScreen），由 `InputModeManager` 作为唯一写入点，各系统仅读取状态决定行为。  
 
-* [DOTween](http://dotween.demigiant.com/) - DOTween is a fast, efficient, fully type-safe object-oriented animation engine for Unity, optimized for C# users, free and open-source, with tons of advanced features
+**本质**：将输入控制从分散判断转为统一状态驱动。  
 
-## Authors
+**结构特点**：
 
-* **André Cardoso** - [Github](https://github.com/cardosoandre)
-<br>[![Twitter Follow](https://img.shields.io/twitter/follow/andre_mc.svg?style=social)](https://twitter.com/andre_mc)
-* **Erik and Matteo (TNTC)** - [Github](https://github.com/ToughNutToCrack)
-<br>[![Twitter Follow](https://img.shields.io/twitter/follow/tntcproject.svg?style=social)](https://twitter.com/tntcproject)
-* **Bronson Zgeb** - [Github](https://github.com/bzgeb)
-<br>[![Twitter Follow](https://img.shields.io/twitter/follow/bzgeb.svg?style=social)](https://twitter.com/bzgeb)
+- 单一状态源，避免多处维护导致的不一致  
+- 各系统与输入控制解耦（Movement / Shooting / Camera / UI）  
+- 支持输入模式扩展  
 
-## License
+![input_system_architecture](input_system_architecture.png)
 
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
+---
+
+### 2. UI 架构（Additive Scene）
+
+**设计**：UI 以 Additive Scene 方式常驻加载，与 Gameplay 场景解耦。  
+
+**模块划分**：
+
+- Map 页面（地图切换）  
+- Player 页面（背包与装备）  
+- Setting 页面（灵敏度配置）  
+
+由 `CanvasController` 统一管理页面生命周期与切换。  
+
+**优势**：
+
+- 避免 UI 在场景切换中重复加载  
+- 保证 UI 状态跨场景稳定存在  
+- 输入系统可跨场景统一控制  
+
+---
+
+### 3. 存档系统
+
+**实现**：基于 `JsonUtility` 的本地 JSON 序列化  
+
+**数据内容**：
+
+- 武器购买状态  
+- 当前装备武器  
+- 金币数量  
+- 关卡进度  
+
+**设计原则**：
+
+- 存档作为唯一数据源  
+- UI 层不保存状态，仅负责展示  
+
+**数据流**：数据修改 → 写入存档 → UI 刷新
+
+---
+
+### 4. 背包与商店系统（数据驱动）
+
+**核心思路**：配置数据与玩家状态分离  
+
+- `WeaponData`：静态配置（名称、价格、描述、Prefab）  
+- 存档数据：玩家拥有状态（购买、装备）  
+
+**实现特点**：
+
+- 使用 `weaponID` 作为统一标识  
+- UI 完全由数据驱动（无冗余状态）  
+- 通过 `selectedIndex` 管理选中与高亮  
+
+**优势**：
+
+- 支持分页与数量扩展  
+- UI 与业务逻辑解耦  
+- 可复用于商店与背包模块  
+
+---
+
+### 5. 涂墨系统与覆盖率判定
+
+**实现说明**：涂墨渲染基于开源项目（Mix and Jam）  
+
+**扩展内容**：
+
+- 覆盖率统计（定时计算，避免逐帧性能开销）  
+- 基于覆盖率的关卡胜利判定  
+
+---
+
+## 运行方式
+
+- Unity 2022.3 及以上版本  
+- 打开项目，运行 `Persistent.scene`
+
+---
+
+## 后续优化方向
+
+- 输入系统抽象为通用模块（支持多设备输入）  
+- 存档系统扩展为云存档架构  
+- 地图与关卡配置数据化  
+- 引入事件系统进一步降低模块耦合  

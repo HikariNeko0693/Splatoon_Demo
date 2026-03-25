@@ -4,11 +4,6 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using System.Linq;
 
-/// <summary>
-/// 改进版 CanvasController
-/// 要求：UI 场景里将实际需要显示/隐藏的根 UI 挂到 uiRoot（例如 UIRoot/MenuRoot）
-/// 并把该脚本所在的 GameObject 也随 UIRoot 被持久化（可在 SceneWatcher_LoadUI 中把 UIRoot 做 DontDestroyOnLoad）。
-/// </summary>
 public class CanvasController : MonoBehaviour
 {
     [Header("Background Pages (按顺序: BG_Map, BG_Player, BG_Settings)")]
@@ -21,7 +16,7 @@ public class CanvasController : MonoBehaviour
     public Image[] topHighlights;
 
     [Header("UI Root (the GameObject to Enable/Disable when toggling UI).")]
-    public GameObject uiRoot; // 必填：指向 MenuRoot 或你要开关的子节点（不要把整个持久化物体隐藏）
+    public GameObject uiRoot; 
 
     [Header("Navigation Settings")]
     public int currentPageIndex = 0;
@@ -57,7 +52,7 @@ public class CanvasController : MonoBehaviour
         // 初始化 UI 状态：确保 uiRoot 存在再操作
         if (uiRoot != null)
         {
-            // 初始时隐藏（如果你希望默认显示则改为 true）
+            // 初始时隐藏
             SetUIVisibility(false, force: true);
         }
         else

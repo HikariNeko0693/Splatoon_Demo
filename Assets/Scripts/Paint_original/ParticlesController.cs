@@ -29,6 +29,9 @@ public class ParticlesController: MonoBehaviour{
             for  (int i = 0; i< numCollisionEvents; i++){
                 Vector3 pos = collisionEvents[i].intersection;
                 float radius = Random.Range(minRadius, maxRadius);
+
+                // 正式玩法主链路：粒子碰撞点 -> 提交一次涂墨请求
+                // 每个碰撞点都会转成一次 PaintManager.paint 调用
                 PaintManager.instance.paint(p, pos, radius, hardness, strength, paintColor);
             }
         }
