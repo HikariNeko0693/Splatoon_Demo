@@ -62,6 +62,36 @@ public class PaintManager : Singleton<PaintManager>{
         RenderTexture support = paintable.getSupport();
         Renderer rend = paintable.getRenderer();
 
+        Debug.Log(
+            $"[Mask RT] {mask.width}x{mask.height}, " +
+            $"format={mask.format}, " +
+            $"graphicsFormat={mask.graphicsFormat}, " +
+            $"depth={mask.depth}, " +
+            $"filterMode={mask.filterMode}, " +
+            $"wrapMode={mask.wrapMode}"
+        );
+
+        Debug.Log(
+            $"[UVIslands RT] {uvIslands.width}x{uvIslands.height}, " +
+            $"format={uvIslands.format}, " +
+            $"graphicsFormat={uvIslands.graphicsFormat}, " +
+            $"depth={uvIslands.depth}"
+        );
+
+        Debug.Log(
+            $"[Extend RT] {extend.width}x{extend.height}, " +
+            $"format={extend.format}, " +
+            $"graphicsFormat={extend.graphicsFormat}, " +
+            $"depth={extend.depth}"
+        );
+
+        Debug.Log(
+            $"[Support RT] {support.width}x{support.height}, " +
+            $"format={support.format}, " +
+            $"graphicsFormat={support.graphicsFormat}, " +
+            $"depth={support.depth}"
+        );
+
         paintMaterial.SetFloat(prepareUVID, 0);
         paintMaterial.SetVector(positionID, pos);
         paintMaterial.SetFloat(hardnessID, hardness);
