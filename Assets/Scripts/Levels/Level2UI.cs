@@ -8,11 +8,20 @@ public class Level2UI : MonoBehaviour
     void OnEnable()
     {
         Level2Controller.OnLevelCompleted += ShowWin;
+        InkCoverageLevelController.OnLevelCompleted += ShowWinFromCoverage;
     }
 
     void OnDisable()
     {
         Level2Controller.OnLevelCompleted -= ShowWin;
+        InkCoverageLevelController.OnLevelCompleted -= ShowWinFromCoverage;
+    }
+
+    void ShowWinFromCoverage(int completedLevelID)
+    {
+        if (completedLevelID != 2) return;
+
+        ShowWin();
     }
 
     void ShowWin()
@@ -23,9 +32,8 @@ public class Level2UI : MonoBehaviour
         winPanel.SetActive(true);
         InputModeManager.SetMode(GameMode.WinScreen);
 
+        LevelManager.CompleteLevel(2);
         Debug.Log("[Level2UI] Level2 completed. Current UnlockedLevel = " + LevelManager.GetCurrentLevelNumber());
-
-        LevelManager.ResetProgress(); // 保存后 UnlockedLevel = 1
     }
 
     public void BackToLobby()

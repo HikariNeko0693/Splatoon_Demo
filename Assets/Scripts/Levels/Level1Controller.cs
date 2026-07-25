@@ -5,6 +5,9 @@ using System;
 
 public class Level1Controller : MonoBehaviour
 {
+    [Header("Level Config")]
+    public int levelID = 1;
+
     [Header("Paint Targets")]
     public Paintable[] paintables;
 
@@ -15,10 +18,26 @@ public class Level1Controller : MonoBehaviour
 
     public float checkInterval = 0.5f;
 
-    public static event Action OnLevelCompleted;
+    public static event Action<int> OnLevelCompleted;
 
     float timer;
     bool hasCompleted = false;
+    float targetInkCoverage;
+
+    void Start()
+    {
+        LevelConfig config = LevelConfigLoader.GetLevelConfig(levelID);
+        if (config != null)
+        {
+            targetInkCoverage = config.targetInkCoverage;
+            Debug.Log("[Level1Controller] Loaded LevelConfig: levelID=" + levelID + ", targetInkCoverage=" + targetInkCoverage);
+        }
+        else
+        {
+            targetInkCoverage = winThreshold;
+            Debug.LogWarning("[Level1Controller] LevelConfig not found, fallback to winThreshold=" + winThreshold);
+        }
+    }
 
     void Update()
     {
@@ -53,10 +72,10 @@ public class Level1Controller : MonoBehaviour
 
         float coverage = (float)paintedPixels / totalPixels;
 
-        if (coverage >= winThreshold)
+        if (coverage >= targetInkCoverage)
         {
             hasCompleted = true;
-            OnLevelCompleted?.Invoke();
+            OnLevelCompleted?.Invoke(levelID);
         }
     }
 }

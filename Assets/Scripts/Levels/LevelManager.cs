@@ -2,10 +2,6 @@ using UnityEngine;
 
 public static class LevelManager
 {
-    static string[] levelScenes = { "Level1", "Level2" };
-
-    static int MaxLevel => levelScenes.Length;
-
     static int UnlockedLevel
     {
         get => SaveManager.Instance.CurrentData.unlockedLevel;
@@ -18,34 +14,72 @@ public static class LevelManager
 
     public static void LoadCurrentLevel()
     {
-        int levelToLoad = Mathf.Clamp(UnlockedLevel, 1, MaxLevel);
+        int levelToLoad = Mathf.Max(UnlockedLevel, 1);
+        LevelConfig config = GetLevelConfig(levelToLoad);
 
-        Debug.Log("[LevelManager] LoadCurrentLevel called, UnlockedLevel = " + UnlockedLevel + ", loading " + levelScenes[levelToLoad - 1]);
+        if (config == null)
+        {
+            Debug.LogWarning("[LevelManager] No config found for UnlockedLevel = " + UnlockedLevel + ". Returning to lobby.");
+            SceneLoader.Instance.SwitchScene("MixAndJam");
+            return;
+        }
 
-        string sceneName = levelScenes[levelToLoad - 1];
+        if (string.IsNullOrEmpty(config.sceneName))
+        {
+            Debug.LogError("[LevelManager] Empty sceneName in LevelConfig. levelID = " + config.levelID);
+            return;
+        }
 
-        SceneLoader.Instance.SwitchScene(sceneName);
+        if (!Application.CanStreamedLevelBeLoaded(config.sceneName))
+        {
+            Debug.LogError("[LevelManager] Scene is not available in Build Settings. levelID = " + config.levelID + ", sceneName = " + config.sceneName);
+            SceneLoader.Instance.SwitchScene("MixAndJam");
+            return;
+        }
+
+        Debug.Log("[LevelManager] LoadCurrentLevel called, UnlockedLevel = " + UnlockedLevel + ", levelID = " + config.levelID + ", loading " + config.sceneName);
+
+        SceneLoader.Instance.SwitchScene(config.sceneName);
     }
 
     public static void AdvanceLevel()
     {
-        Debug.Log("[LevelManager] Before AdvanceLevel, UnlockedLevel = " + UnlockedLevel);
+        CompleteLevel(UnlockedLevel);
+    }
 
-        if (UnlockedLevel < MaxLevel)
+    public static void CompleteLevel(int levelID)
+    {
+        LevelConfig config = GetLevelConfig(levelID);
+        if (config == null)
         {
-            UnlockedLevel++;
-            Debug.Log("[LevelManager] After AdvanceLevel, UnlockedLevel = " + UnlockedLevel);
-            SaveManager.Instance.Save();
+            Debug.LogWarning("[LevelManager] CompleteLevel skipped. Missing LevelConfig for levelID = " + levelID);
+            return;
+        }
+
+        if (config.rewardCoin > 0)
+        {
+            SaveManager.Instance.AddMoney(config.rewardCoin);
+        }
+
+        int nextUnlockedLevel = config.nextLevelID > 0 ? config.nextLevelID : config.levelID + 1;
+        if (nextUnlockedLevel > UnlockedLevel)
+        {
+            UnlockedLevel = nextUnlockedLevel;
         }
         else
         {
-            Debug.Log("[LevelManager] Already at MaxLevel, nothing to advance.");
+            SaveManager.Instance.Save();
         }
+
+        Debug.Log("[LevelManager] CompleteLevel levelID = " + config.levelID
+            + ", rewardCoin = " + config.rewardCoin
+            + ", nextLevelID = " + config.nextLevelID
+            + ", UnlockedLevel = " + UnlockedLevel);
     }
 
     public static bool IsAllCompleted()
     {
-        return UnlockedLevel > MaxLevel;
+        return GetLevelConfig(Mathf.Max(UnlockedLevel, 1)) == null;
     }
 
     public static void ResetProgress()
@@ -59,5 +93,15 @@ public static class LevelManager
     public static int GetCurrentLevelNumber()
     {
         return UnlockedLevel;
+    }
+
+    public static LevelConfig GetCurrentLevelConfig()
+    {
+        return GetLevelConfig(Mathf.Max(UnlockedLevel, 1));
+    }
+
+    public static LevelConfig GetLevelConfig(int levelID)
+    {
+        return LevelConfigLoader.GetLevelConfig(levelID);
     }
 }

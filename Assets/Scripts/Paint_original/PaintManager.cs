@@ -62,6 +62,7 @@ public class PaintManager : Singleton<PaintManager>{
         RenderTexture support = paintable.getSupport();
         Renderer rend = paintable.getRenderer();
 
+        /*
         Debug.Log(
             $"[Mask RT] {mask.width}x{mask.height}, " +
             $"format={mask.format}, " +
@@ -91,6 +92,7 @@ public class PaintManager : Singleton<PaintManager>{
             $"graphicsFormat={support.graphicsFormat}, " +
             $"depth={support.depth}"
         );
+        */
 
         paintMaterial.SetFloat(prepareUVID, 0);
         paintMaterial.SetVector(positionID, pos);

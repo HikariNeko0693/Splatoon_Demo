@@ -19,7 +19,7 @@ public class Level1UI : MonoBehaviour
         Level1Controller.OnLevelCompleted -= ShowWin;
     }
 
-    void ShowWin()
+    void ShowWin(int completedLevelID)
     {
         if (hasShown) return;
         hasShown = true;
@@ -28,15 +28,8 @@ public class Level1UI : MonoBehaviour
         InputModeManager.SetMode(GameMode.WinScreen);
 
         // 只有在通关普通关卡时才 AdvanceLevel
-        if (!LevelManager.IsAllCompleted())
-        {
-            LevelManager.AdvanceLevel();
-            Debug.Log("[Level1UI] Advanced to next level. Current UnlockedLevel = " + LevelManager.GetCurrentLevelNumber());
-        }
-        else
-        {
-            Debug.Log("[Level1UI] Last level completed. UnlockedLevel = " + LevelManager.GetCurrentLevelNumber());
-        }
+        LevelManager.CompleteLevel(completedLevelID);
+        Debug.Log("[Level1UI] Level " + completedLevelID + " completed. Current UnlockedLevel = " + LevelManager.GetCurrentLevelNumber());
     }
 
     public void NextLevel()

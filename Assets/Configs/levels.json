@@ -1,0 +1,25 @@
+{
+  "levels": [
+    {
+      "levelID": 1,
+      "sceneName": "Level1",
+      "targetInkCoverage": 0.163,
+      "rewardCoin": 100,
+      "nextLevelID": 2
+    },
+    {
+      "levelID": 2,
+      "sceneName": "Level2",
+      "targetInkCoverage": 0.35,
+      "rewardCoin": 150,
+      "nextLevelID": 3
+    },
+    {
+      "levelID": 3,
+      "sceneName": "Level3",
+      "targetInkCoverage": 0.5,
+      "rewardCoin": 250,
+      "nextLevelID": 0
+    }
+  ]
+}

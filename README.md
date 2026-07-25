@@ -12,6 +12,7 @@
 - 数据驱动背包与商店系统
 - 统一存档系统（单一数据源）
 - 涂墨覆盖率统计与胜利判定
+- JSON 驱动关卡配置与 Editor 校验工具
 
 ---
 
@@ -114,6 +115,73 @@ https://www.bilibili.com/video/BV1iMXEB5E1e
 
 ---
 
+### 6. 关卡配置与校验工具
+
+原始关卡流程中，场景名、胜利涂墨率、通关奖励和下一关解锁关系分散在脚本与场景字段中。新增关卡时需要同时修改流程代码、UI 逻辑和场景配置，容易出现漏配、断链或场景绑定错误。
+
+本项目将关卡静态数据抽离到 `Assets/Resources/Configs/levels.json`，运行时由 `LevelConfigLoader` 读取配置，`LevelManager` 统一负责场景加载、通关奖励和关卡解锁。存档中只保存玩家进度，关卡规则由配置驱动。
+
+**配置结构**
+
+| 字段 | 作用 |
+| --- | --- |
+| `levelID` | 关卡唯一 ID，用于运行时查询和存档进度关联 |
+| `sceneName` | Build Settings 中的场景名 |
+| `targetInkCoverage` | 胜利所需涂墨覆盖率 |
+| `rewardCoin` | 通关后发放的金币 |
+| `nextLevelID` | 下一关 ID，`0` 表示流程终点 |
+
+当前 Demo 配置了三关涂墨覆盖率关卡：
+
+| 关卡 | 场景 | 胜利覆盖率 | 奖励金币 | 下一关 |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Level1 | 0.163 | 100 | 2 |
+| 2 | Level2 | 0.35 | 150 | 3 |
+| 3 | Level3 | 0.5 | 250 | 0 |
+
+**运行时流程**
+
+关卡入口读取存档中的 `unlockedLevel`，通过 `levelID` 查询配置并加载对应 `sceneName`。通关时，`LevelManager.CompleteLevel` 使用同一份配置发放 `rewardCoin`，并按 `nextLevelID` 更新进度。
+
+![Level Config Runtime Console](Images/level-config/level-config-runtime-console.png)
+
+**Editor 校验工具**
+
+实现 `Tools/Level Config Validator`，用于在编辑期集中检查关卡配置和场景绑定。工具不只检查 JSON 字段本身，还会临时以 Additive 方式打开配置中的关卡场景，读取场景内控制器和可涂墨对象引用，提前发现“配置正确但场景漏配”的问题。
+
+校验范围包括：
+
+- `levelID` 唯一性和合法性
+- `sceneName` 是否为空、是否已加入 Build Settings
+- `targetInkCoverage` 是否大于 `0` 且不超过 `1`
+- `rewardCoin` 是否为负数
+- `nextLevelID` 是否引用不存在的关卡
+- 关卡链路是否存在循环、断链或不可达关卡
+- 场景内关卡控制器 `levelID` 是否与配置一致
+- 场景内可涂墨对象 `paintables` 是否漏配
+
+正常配置下，工具会展示当前关卡列表和每项校验通过结果：
+
+![Level Config Validator Passed](Images/level-config/level-config-validator-pass.png)
+
+配置错误示例，包含非法场景名、非法覆盖率、负奖励和断链 `nextLevelID`：
+
+![Level Config Validator Config Errors](Images/level-config/level-config-validator-config-errors.png)
+
+场景绑定错误示例，工具能检查到场景控制器中的 `levelID` 与 JSON 配置不一致：
+
+![Level Config Validator Scene Binding Error](Images/level-config/level-config-validator-scene-binding-error.png)
+
+可涂墨对象漏配示例，工具能检查到场景控制器中的 `paintables` 引用缺失：
+
+![Level Config Validator Paintables Error](Images/level-config/level-config-validator-paintables-error.png)
+
+**实现边界**
+
+涂墨渲染核心仍保留开源实现。本项目扩展的是覆盖率统计、数据化关卡流程、奖励解锁、关卡链路检查和场景绑定校验工具，用于补齐玩法 Demo 在客户端系统层面的可维护性和可验证性。
+
+---
+
 ## 运行方式
 
 - Unity 2022.3 及以上版本  
@@ -125,5 +193,5 @@ https://www.bilibili.com/video/BV1iMXEB5E1e
 
 - 输入系统抽象为通用模块（支持多设备输入）  
 - 存档系统扩展为云存档架构  
-- 地图与关卡配置数据化  
+- 关卡配置工具扩展为 CSV/表格导入流程  
 - 引入事件系统进一步降低模块耦合  

@@ -61,3 +61,6 @@ crashlytics-build.properties
 
 # Ignore recordings folder
 Recordings/
+
+# Local planning notes
+LOCAL_OPTIMIZATION_NOTES.md
