@@ -18,11 +18,16 @@ public class Level1Controller : MonoBehaviour
 
     public float checkInterval = 0.5f;
 
+    [Header("Coverage Sampling")]
+    public PaintCoverageSampleMode coverageSampleMode = PaintCoverageSampleMode.DownsampledReadback;
+    public int downsampleResolution = 256;
+
     public static event Action<int> OnLevelCompleted;
 
     float timer;
     bool hasCompleted = false;
     float targetInkCoverage;
+    PaintCoverageResult lastCoverageResult;
 
     void Start()
     {
@@ -57,22 +62,10 @@ public class Level1Controller : MonoBehaviour
     // 计算全局覆盖率，并在达到阈值时触发关卡完成事件。
     void CheckProgress()
     {
-        int paintedPixels = 0;
-        int totalPixels = 0;
+        lastCoverageResult = PaintCoverageSampler.Sample(paintables, 0.01f, coverageSampleMode, downsampleResolution);
+        if (lastCoverageResult.totalPixels == 0) return;
 
-        foreach (var p in paintables)
-        {
-            if (p == null) continue;
-
-            paintedPixels += p.CalculatePaintedPixels();
-            totalPixels += p.GetTotalPixels();
-        }
-
-        if (totalPixels == 0) return;
-
-        float coverage = (float)paintedPixels / totalPixels;
-
-        if (coverage >= targetInkCoverage)
+        if (lastCoverageResult.coverage >= targetInkCoverage)
         {
             hasCompleted = true;
             OnLevelCompleted?.Invoke(levelID);

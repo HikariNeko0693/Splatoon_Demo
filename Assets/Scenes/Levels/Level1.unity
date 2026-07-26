@@ -1379,6 +1379,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1915203177}
   - component: {fileID: 1915203176}
+  - component: {fileID: 1915203178}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1420,6 +1421,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1915203178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915203175}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2468329b7ec14bb4fa693949ef67201b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  paintables:
+  - {fileID: 1352596641}
+  - {fileID: 754514151}
+  - {fileID: 1779527865}
+  updateInterval: 0.5
+  showOverlay: 1
 --- !u!1 &1954204369 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2626458156694760649, guid: f0147c66de78894438778e603592cee2, type: 3}

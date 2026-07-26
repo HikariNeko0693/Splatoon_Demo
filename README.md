@@ -1,197 +1,199 @@
 # Unity 仿 Splatoon 涂墨玩法 Demo
 
-一个基于 Unity 的单机关卡 Demo，参考《Splatoon3》的涂墨玩法实现。  
-项目围绕客户端系统设计展开，涵盖输入管理、UI 架构、数据驱动与存档系统等模块，并整合为完整游戏流程。
+基于 Unity 开发的仿《Splatoon 3》涂墨玩法单机关卡 Demo。项目在开源涂墨渲染模块基础上进行客户端玩法与工具链扩展，独立实现输入管理、UI、本地存档、关卡配置、覆盖率统计、性能诊断与关卡流程闭环。
 
----
+涂墨渲染核心保留开源实现，本项目主要补充客户端系统层能力：将涂墨结果接入关卡胜利判定，补充覆盖率统计性能分析，建立关卡配置数据化流程，并完善基础客户端功能。
 
-## 核心设计亮点
+## 技术栈
 
-- 状态驱动输入系统
-- Additive Scene UI 架构
-- 数据驱动背包与商店系统
-- 统一存档系统（单一数据源）
-- 涂墨覆盖率统计与胜利判定
-- JSON 驱动关卡配置与 Editor 校验工具
-
----
+- Unity / C#
+- RenderTexture / CommandBuffer
+- UGUI
+- JsonUtility
+- Unity Profiler
+- EditorWindow
 
 ## 项目演示
 
-B站视频  
+B 站视频：
 https://www.bilibili.com/video/BV1iMXEB5E1e
 
----
+## 核心设计亮点
 
-## 核心系统设计
+1. 基于 RenderTexture 墨水结果实现覆盖率统计与胜利判定，并通过低分辨率统计优化同步回读与 CPU 遍历开销。
+2. 将关卡胜利覆盖率、金币奖励、下一关 ID 和场景名抽离为 JSON 配置，并实现 EditorWindow 校验工具，支持 ID 唯一性、场景引用、数值合法性、解锁链路和场景绑定检查。
+3. 设计全局输入状态管理机制，通过枚举状态控制不同场景下的输入响应，解决 UI 操作与角色控制同时触发的问题。
+4. 构建本地 JSON 存档与客户端流程闭环，维护武器购买、装备状态、金币和关卡解锁进度，并完成地图切换、动态背包、灵敏度设置、关卡进入与结算返回等功能。
 
-### 1. 输入系统
+## 1. 涂墨覆盖率统计与 RenderTexture 诊断
 
-**问题**：多个系统（移动、相机、UI）同时响应输入，导致操作冲突与状态不一致。  
+### 设计目标
 
-**设计**：引入状态驱动输入模型，通过 `GameState` 枚举定义输入状态（Gameplay / UIOverlay / Pause / WinScreen），由 `InputModeManager` 作为唯一写入点，各系统仅读取状态决定行为。  
+原始涂墨模块负责把笔刷结果写入 Paintable 对象的 RenderTexture。为了让涂墨结果真正参与玩法，本项目在其上层扩展了覆盖率统计、胜利判定和运行时诊断能力。
 
-**本质**：将输入控制从分散判断转为统一状态驱动。  
+覆盖率链路如下：
 
-**结构特点**：
+- Paintable 维护 Mask / UV / Extend / Support 等 RenderTexture。
+- 关卡控制器读取当前关卡配置中的 `targetInkCoverage`。
+- `PaintCoverageSampler` 定时采样墨水 Mask，计算当前覆盖率。
+- 覆盖率达到阈值后触发结算，`LevelManager` 根据配置发放奖励并解锁下一关。
 
-- 单一状态源，避免多处维护导致的不一致  
-- 各系统与输入控制解耦（Movement / Shooting / Camera / UI）  
-- 支持输入模式扩展  
+### 运行时诊断面板
 
-![input_system_architecture](input_system_architecture.png)
+为了能够在面试和调试中说明当前涂墨系统的资源成本，项目补充了 `PaintCoverageDebugOverlay`，运行时展示：
 
----
+- 当前覆盖率、统计模式和最近一次采样耗时
+- 当前场景 Paintable 数量
+- 每个 Paintable 持有的 RenderTexture 数量
+- RenderTexture 的尺寸、格式和估算显存
 
-### 2. UI 架构（Additive Scene）
+![Paint Runtime Diagnostics](Images/ink-coverage/ink-coverage-runtime-diagnostics.png)
 
-**设计**：UI 以 Additive Scene 方式常驻加载，与 Gameplay 场景解耦。  
+### RenderTexture 资源审计
 
-**模块划分**：
+当前场景中 3 个 Paintable 对象共持有 12 张 1024x1024 ARGB32 RenderTexture，估算显存约 48 MB。
 
-- Map 页面（地图切换）  
-- Player 页面（背包与装备）  
-- Setting 页面（灵敏度配置）  
+| RT 类型 | 作用 | 当前用途 |
+| --- | --- | --- |
+| Mask | 存储最终涂墨结果 | 覆盖率统计主要读取对象 |
+| UV | 记录投射到模型表面的 UV 信息 | 支撑笔刷落点写入 |
+| Extend | 扩展 UV island 边界 | 减少边缘断裂 |
+| Support | 中间辅助 RT | 避免同一 RT 读写冲突 |
 
-由 `CanvasController` 统一管理页面生命周期与切换。  
+### 低分辨率覆盖率统计
 
-**优势**：
+原始统计方式直接读取每张 1024x1024 Mask，并在 CPU 侧遍历全部像素。当前场景 3 个 Paintable 需要检查约 314 万像素，一次统计在 Profiler 中约为 14 ms，容易形成周期性尖峰。
 
-- 避免 UI 在场景切换中重复加载  
-- 保证 UI 状态跨场景稳定存在  
-- 输入系统可跨场景统一控制  
+优化后默认使用 `DownsampledReadback`：先将 Mask 缩放到 256x256 的低分辨率 RT，再读取并统计。当前场景一次统计像素数下降到约 19.6 万，采样耗时降到约 1 ms。覆盖率会带来小幅近似误差，但足够用于当前关卡胜利判定。
 
----
+| 模式 | 采样分辨率 | 3 个 Paintable 统计像素 | Profiler 观测 |
+| --- | ---: | ---: | ---: |
+| FullResolutionReadback | 1024x1024 | 3,145,728 | 约 14 ms |
+| DownsampledReadback | 256x256 | 196,608 | 约 1 ms |
 
-### 3. 存档系统
+![Coverage Sampling Stable](Images/ink-coverage/ink-coverage-profiler-sampling-stable.png)
 
-**实现**：基于 `JsonUtility` 的本地 JSON 序列化  
+![Coverage Sampling Optimized](Images/ink-coverage/ink-coverage-profiler-downsampled-sampling.png)
 
-**数据内容**：
+### 渲染基线记录
 
-- 武器购买状态  
-- 当前装备武器  
-- 金币数量  
-- 关卡进度  
+除了覆盖率采样本身，README 也保留了一张 Rendering 模块截图，用于记录当前场景的 Draw Calls、Batches、Triangles、Vertices、Render Textures 数量和估算显存。它不是本次优化目标，但能说明项目已经开始建立基本的性能观测口径。
 
-**设计原则**：
+![Rendering Baseline](Images/ink-coverage/ink-coverage-rendering-baseline.png)
 
-- 存档作为唯一数据源  
-- UI 层不保存状态，仅负责展示  
+### 后续可以继续优化的方向
 
-**数据流**：数据修改 → 写入存档 → UI 刷新
+- 使用 AsyncGPUReadback 替代同步 ReadPixels，让覆盖率结果允许延迟数帧返回，减少 CPU 等 GPU 的风险。
+- 结合 Dirty Region 或多 Paintable 分帧采样，只统计最近被喷墨影响的区域，避免复杂场景中单帧集中处理。
 
----
+## 2. 关卡配置数据化与 Editor 校验工具
 
-### 4. 背包与商店系统（数据驱动）
+### 设计目标
 
-**核心思路**：配置数据与玩家状态分离  
+早期关卡流程中，胜利涂墨率、奖励和下一关关系容易散落在逻辑代码里。这样在增加关卡或调整数值时，需要频繁修改脚本，且很难提前发现配置错误。
 
-- `WeaponData`：静态配置（名称、价格、描述、Prefab）  
-- 存档数据：玩家拥有状态（购买、装备）  
+因此项目将关卡静态数据抽离到 `Assets/Resources/Configs/levels.json`，运行时由 `LevelConfigLoader` 读取配置，`LevelManager` 统一负责场景加载、通关奖励和关卡解锁。存档中只保存玩家进度，关卡规则由配置驱动。
 
-**实现特点**：
+### 配置结构
 
-- 使用 `weaponID` 作为统一标识  
-- UI 完全由数据驱动（无冗余状态）  
-- 通过 `selectedIndex` 管理选中与高亮  
+```json
+{
+  "levels": [
+    {
+      "levelID": 1,
+      "sceneName": "Level1",
+      "targetInkCoverage": 0.163,
+      "rewardCoin": 100,
+      "nextLevelID": 2
+    }
+  ]
+}
+```
 
-**优势**：
+当前 Demo 配置了 3 个覆盖率关卡：
 
-- 支持分页与数量扩展  
-- UI 与业务逻辑解耦  
-- 可复用于商店与背包模块  
-
----
-
-### 5. 涂墨系统与覆盖率判定
-
-**实现说明**：涂墨渲染基于开源项目（Mix and Jam）  
-
-**扩展内容**：
-
-- 覆盖率统计（定时计算，避免逐帧性能开销）  
-- 基于覆盖率的关卡胜利判定  
-
----
-
-### 6. 关卡配置与校验工具
-
-原始关卡流程中，场景名、胜利涂墨率、通关奖励和下一关解锁关系分散在脚本与场景字段中。新增关卡时需要同时修改流程代码、UI 逻辑和场景配置，容易出现漏配、断链或场景绑定错误。
-
-本项目将关卡静态数据抽离到 `Assets/Resources/Configs/levels.json`，运行时由 `LevelConfigLoader` 读取配置，`LevelManager` 统一负责场景加载、通关奖励和关卡解锁。存档中只保存玩家进度，关卡规则由配置驱动。
-
-**配置结构**
-
-| 字段 | 作用 |
-| --- | --- |
-| `levelID` | 关卡唯一 ID，用于运行时查询和存档进度关联 |
-| `sceneName` | Build Settings 中的场景名 |
-| `targetInkCoverage` | 胜利所需涂墨覆盖率 |
-| `rewardCoin` | 通关后发放的金币 |
-| `nextLevelID` | 下一关 ID，`0` 表示流程终点 |
-
-当前 Demo 配置了三关涂墨覆盖率关卡：
-
-| 关卡 | 场景 | 胜利覆盖率 | 奖励金币 | 下一关 |
+| levelID | sceneName | targetInkCoverage | rewardCoin | nextLevelID |
 | --- | --- | ---: | ---: | ---: |
 | 1 | Level1 | 0.163 | 100 | 2 |
 | 2 | Level2 | 0.35 | 150 | 3 |
 | 3 | Level3 | 0.5 | 250 | 0 |
 
-**运行时流程**
+### 运行时流程
 
 关卡入口读取存档中的 `unlockedLevel`，通过 `levelID` 查询配置并加载对应 `sceneName`。通关时，`LevelManager.CompleteLevel` 使用同一份配置发放 `rewardCoin`，并按 `nextLevelID` 更新进度。
 
 ![Level Config Runtime Console](Images/level-config/level-config-runtime-console.png)
 
-**Editor 校验工具**
+### Editor 校验工具
 
-实现 `Tools/Level Config Validator`，用于在编辑期集中检查关卡配置和场景绑定。工具不只检查 JSON 字段本身，还会临时以 Additive 方式打开配置中的关卡场景，读取场景内控制器和可涂墨对象引用，提前发现“配置正确但场景漏配”的问题。
+项目新增 `LevelConfigValidatorWindow`，用于在提交配置前集中检查关卡数据和场景绑定状态。
 
-校验范围包括：
+工具支持：
 
-- `levelID` 唯一性和合法性
-- `sceneName` 是否为空、是否已加入 Build Settings
-- `targetInkCoverage` 是否大于 `0` 且不超过 `1`
-- `rewardCoin` 是否为负数
-- `nextLevelID` 是否引用不存在的关卡
-- 关卡链路是否存在循环、断链或不可达关卡
-- 场景内关卡控制器 `levelID` 是否与配置一致
-- 场景内可涂墨对象 `paintables` 是否漏配
+- 展示当前 JSON 配置列表
+- 一键 Validate
+- 检查 `levelID` 是否重复
+- 检查 `sceneName` 是否为空
+- 检查 `sceneName` 是否存在于 Build Settings
+- 检查 `targetInkCoverage` 是否在 `(0, 1]` 范围内
+- 检查 `rewardCoin` 是否为负数
+- 检查 `nextLevelID` 是否引用不存在
+- 检查关卡链路是否可达且能终止
+- 检查场景内关卡控制器 `levelID` 是否与配置一致
+- 检查场景内 Paintable 引用是否漏配
 
-正常配置下，工具会展示当前关卡列表和每项校验通过结果：
+正常配置：
 
-![Level Config Validator Passed](Images/level-config/level-config-validator-pass.png)
+![Level Config Validator Pass](Images/level-config/level-config-validator-pass.png)
 
-配置错误示例，包含非法场景名、非法覆盖率、负奖励和断链 `nextLevelID`：
+JSON 配置错误：
 
 ![Level Config Validator Config Errors](Images/level-config/level-config-validator-config-errors.png)
 
-场景绑定错误示例，工具能检查到场景控制器中的 `levelID` 与 JSON 配置不一致：
+场景绑定错误：
 
 ![Level Config Validator Scene Binding Error](Images/level-config/level-config-validator-scene-binding-error.png)
 
-可涂墨对象漏配示例，工具能检查到场景控制器中的 `paintables` 引用缺失：
+Paintable 漏配错误：
 
 ![Level Config Validator Paintables Error](Images/level-config/level-config-validator-paintables-error.png)
 
-**实现边界**
+## 3. 全局输入状态管理
 
-涂墨渲染核心仍保留开源实现。本项目扩展的是覆盖率统计、数据化关卡流程、奖励解锁、关卡链路检查和场景绑定校验工具，用于补齐玩法 Demo 在客户端系统层面的可维护性和可验证性。
+项目中 Gameplay、地图、背包、设置、暂停和结算界面都会响应输入。如果各模块自行判断，很容易出现打开 UI 时角色仍然移动、鼠标点击 UI 同时触发射击等问题。
 
----
+因此项目引入 `GameState` 与 `InputModeManager`，将输入状态收束到统一入口：
+
+- Gameplay：允许角色移动、相机旋转和喷墨
+- UIOverlay：关闭角色输入，保留 UI 交互
+- Pause：暂停玩法输入
+- WinScreen：结算界面接管输入
+
+各系统只读取当前输入状态，不直接互相调用，从而降低 UI 与玩法逻辑之间的耦合。
+
+![Input System Architecture](input_system_architecture.png)
+
+## 4. 本地存档与客户端流程闭环
+
+项目使用本地 JSON 存档维护玩家动态状态，包括金币、武器购买状态、当前装备武器和关卡解锁进度。
+
+设计边界是：关卡、武器等静态规则尽量保存在配置中，玩家进度保存在存档中，两者通过稳定 ID 关联。
+
+目前已完成的客户端流程包括：
+
+- 地图页面读取关卡解锁进度，并进入当前可玩关卡
+- 背包页面根据存档动态展示武器购买和装备状态
+- 设置页面保存鼠标灵敏度
+- 关卡通关后发放金币、推进解锁进度，并返回主界面
 
 ## 运行方式
 
-- Unity 2022.3 及以上版本  
-- 打开项目，运行 `Persistent.scene`
+1. 使用 Unity 打开项目。
+2. 确认 Build Settings 中包含 `MixAndJam`、`Level1`、`Level2`、`Level3`。
+3. 从 `MixAndJam` 场景运行。
+4. 通过地图入口进入关卡，完成涂墨目标后触发结算。
+5. 通过 `Tools/Level Config Validator` 打开关卡配置校验窗口。
 
----
+## 项目边界说明
 
-## 后续优化方向
-
-- 输入系统抽象为通用模块（支持多设备输入）  
-- 存档系统扩展为云存档架构  
-- 关卡配置工具扩展为 CSV/表格导入流程  
-- 引入事件系统进一步降低模块耦合  
+本项目并不声明涂墨渲染核心完全自研。底层涂墨 RenderTexture 写入、投射和 Shader 流程基于开源模块，本项目重点是围绕该模块扩展客户端玩法系统、配置工具、存档流程和性能观测能力。
